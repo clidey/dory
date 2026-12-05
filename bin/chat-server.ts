@@ -13,6 +13,7 @@ type Json = Record<string, unknown>;
 const chatApiKey = (): string | undefined => process.env.DORY_CHAT_API_KEY || process.env.OPENAI_API_KEY;
 
 const ipBuckets = new Map<string, { minute: number[]; day: number[]; active: number }>();
+const maxIpBuckets = 5000;
 let globalDay: number[] = [];
 let globalActive = 0;
 
@@ -74,7 +75,8 @@ function isLocalRequest(req: IncomingMessage): boolean {
 
 type QuotaResult = { ok: true } | { ok: false; seconds: number };
 
-function takeSlot(ip: string, skipRateLimits = false): { ok: true; charge: () => QuotaResult; release: () => void } | { ok: false; seconds: number } {
+// Exported for tests.
+export function takeSlot(ip: string, skipRateLimits = false): { ok: true; charge: () => QuotaResult; release: () => void } | { ok: false; seconds: number } {
   const now = Date.now();
   const minuteMs = 60_000;
   const dayMs = 86_400_000;
@@ -82,14 +84,19 @@ function takeSlot(ip: string, skipRateLimits = false): { ok: true; charge: () =>
   const perDay = boundedEnv('DORY_CHAT_PER_IP_DAY', 20, 200);
   const dailyGlobal = boundedEnv('DORY_CHAT_GLOBAL_DAY', 100, 2000);
   const maxActive = boundedEnv('DORY_CHAT_MAX_CONCURRENT', 2, 10);
-  const bucket = ipBuckets.get(ip) ?? { minute: [], day: [], active: 0 };
+  let bucket = ipBuckets.get(ip);
+  if (!bucket) {
+    // Remove idle addresses before adding one, so an attacker cannot grow this map without bound
+    // and the caller's own bucket is never the one removed.
+    if (ipBuckets.size >= maxIpBuckets) for (const [key, value] of ipBuckets) {
+      if (value.active === 0 && !value.day.some(time => now - time < dayMs)) ipBuckets.delete(key);
+    }
+    if (ipBuckets.size >= maxIpBuckets) return { ok: false, seconds: 60 };
+    bucket = { minute: [], day: [], active: 0 };
+    ipBuckets.set(ip, bucket);
+  }
   bucket.minute = bucket.minute.filter(time => now - time < minuteMs);
   bucket.day = bucket.day.filter(time => now - time < dayMs);
-  ipBuckets.set(ip, bucket);
-  // Remove idle addresses so an attacker cannot grow this map without bound.
-  if (ipBuckets.size > 5000) for (const [key, value] of ipBuckets) {
-    if (value.active === 0 && value.day.length === 0) ipBuckets.delete(key);
-  }
   if (bucket.active >= 1 || globalActive >= maxActive) return { ok: false, seconds: 5 };
   bucket.active++;
   globalActive++;

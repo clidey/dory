@@ -320,3 +320,57 @@ describe('documentation chat endpoint', () => {
     expect(result.media.every(media => media.sourceId === 'S1')).toBe(true);
   });
 });
+
+describe('chat rate limiter address table', () => {
+  let takeSlot: typeof import('./chat-server').takeSlot;
+  const previous = { ...process.env };
+  const hour = 3_600_000;
+
+  beforeEach(async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    process.env.DORY_CHAT_PER_MINUTE = '1';
+    process.env.DORY_CHAT_GLOBAL_DAY = '2000';
+    process.env.DORY_CHAT_MAX_CONCURRENT = '10';
+    ({ takeSlot } = await import('./chat-server'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    process.env = { ...previous };
+  });
+
+  const take = (ip: string) => {
+    const slot = takeSlot(ip);
+    if (!slot.ok) throw new Error(`No slot for ${ip}`);
+    return slot;
+  };
+  const visit = (ip: string, charge: boolean) => {
+    const slot = take(ip);
+    if (charge) expect(slot.charge()).toEqual({ ok: true });
+    slot.release();
+  };
+  const expectLimited = (ip: string) => {
+    const slot = take(ip);
+    expect(takeSlot(ip).ok).toBe(false);
+    expect(slot.charge()).toEqual({ ok: true });
+    slot.release();
+    expect(take(ip).charge().ok).toBe(false);
+  };
+
+  it('keeps limiting an address that arrives when the table is full of idle addresses', () => {
+    for (let i = 0; i < 5000; i++) visit(`idle-${i}`, false);
+    expectLimited('203.0.113.7');
+  });
+
+  it('drops addresses whose daily usage has expired and keeps limiting new ones', () => {
+    for (let i = 0; i < 2000; i++) visit(`first-${i}`, true);
+    vi.advanceTimersByTime(25 * hour);
+    for (let i = 0; i < 2000; i++) visit(`second-${i}`, true);
+    vi.advanceTimersByTime(25 * hour);
+    for (let i = 0; i < 1000; i++) visit(`third-${i}`, true);
+    expectLimited('203.0.113.7');
+    expectLimited('203.0.113.8');
+  });
+});
