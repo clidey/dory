@@ -79,10 +79,10 @@
     "flexsearch": "0.8.212",
     "gray-matter": "4.0.3",
     "katex": "0.19.1",
-    "mermaid": "12.3.0",
+    "mermaid": "12.4.0",
     "motion": "14.14.0",
     "playwright-core": "1.65.1",
-    "postcss": "8.5.33",
+    "postcss": "8.5.34",
     "postcss-value-parser": "4.2.0",
     "preact": "11.2.0",
     "preact-render-to-string": "6.8.3",
@@ -98,16 +98,16 @@
     "typescript": "7.0.2",
     "unified": "11.0.5",
     "unist-util-visit": "5.2.0",
-    "vite": "8.3.8",
+    "vite": "8.4.0",
     "wawoff2": "2.0.1",
     "wouter-preact": "3.13.0",
     "zod": "4.6.7"
   },
-  "packageManager": "pnpm@12.22.0+sha512.894940a3d9a57dfa6fd373990fb4e41e09c2f2d76d982ed1d75275d39267f988fb4e2d40900cbe9921c68d97c67aa1a1096d276633db248f7b34927ac9ddb7a4",
+  "packageManager": "pnpm@12.25.1+sha512.a6c677d7034d3d79af136f33db33cd6d4133d73fa565a06bd64a8f096d2537dd87a08d68e18ff377771ff51c18e2ec31be03b44670eb19e241890eae3aed016a",
   "devDependencies": {
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/react-highlight-words": "0.20.1",
     "@typescript/typescript6": "6.0.2",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   }
 }
