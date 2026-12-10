@@ -1,6 +1,6 @@
 import { uxPureFactories } from './src/plugins/ux-tree-shaking.ts';
 import { defineConfig } from 'vite';
-import preact from '@preact/preset-vite';
+import { preact } from './src/plugins/preact.ts';
 import tailwindcss from '@tailwindcss/vite';
 
 /** Standalone Dory MDX viewer shipped as static assets inside host applications. */
