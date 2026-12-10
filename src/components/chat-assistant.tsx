@@ -139,11 +139,9 @@ export function ChatAssistant({ chat, onNavigate, onSearch, siteName = site.name
   intro?: string;
   onSourceClick?: (source: Citation) => void;
 }) {
-  const bottom = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => { input.current?.focus(); }, [chat.messages.length === 0]);
-  useEffect(() => bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [chat.messages, chat.busy]);
+  useEffect(() => { input.current?.focus({ preventScroll: true }); }, [chat.messages.length === 0]);
 
   const composer = (
     <form className="dory-chat-composer border-t border-[var(--border)] p-4 sm:px-6" onSubmit={event => { event.preventDefault(); chat.ask(); }}>
@@ -197,7 +195,6 @@ export function ChatAssistant({ chat, onNavigate, onSearch, siteName = site.name
           ))}
           {chat.busy && <p className="text-sm text-muted-foreground" role="status">Reading the docs and checking sources…</p>}
           {chat.error && <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300" role="alert">{chat.error}</p>}
-          <div ref={bottom} />
         </div>
       </div>
       {chat.messages.length > 0 && composer}

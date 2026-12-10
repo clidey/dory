@@ -298,6 +298,9 @@ const SearchInput = forwardRef<
         : null}
       <span className="dory-search-active" aria-current="page">Search</span>
       {chatEnabled && <button type="button" className="dory-search-ask-button" onClick={onAsk}>Ask Dory</button>}
+      <button type="button" className="dory-search-close" aria-label="Close search" onClick={onClose}>
+        <CatalogIcon name="close" className="size-5" aria-hidden="true" />
+      </button>
     </div>
   )
 })
@@ -328,6 +331,11 @@ function SearchDialog({
     onAsk: askSearchQuery,
     chatEnabled: chat.enabled,
   })
+
+  function closeDialog() {
+    setOpen(false)
+    autocomplete.setQuery('')
+  }
 
   function askSearchQuery(query: string) {
     if (!chat.enabled) return
@@ -395,10 +403,7 @@ function SearchDialog({
   return (
     <Dialog
       open={open}
-      onClose={() => {
-        setOpen(false)
-        autocomplete.setQuery('')
-      }}
+      onClose={closeDialog}
       className={classNames('fixed inset-0 z-50', className)}
     >
       <DialogBackdrop
@@ -422,7 +427,7 @@ function SearchDialog({
                 ref={inputRef}
                 autocomplete={autocomplete}
                 autocompleteState={autocompleteState}
-                onClose={() => setOpen(false)}
+                onClose={closeDialog}
                 onAsk={showChat}
                 chatEnabled={chat.enabled}
               />
@@ -451,7 +456,9 @@ function SearchDialog({
               </div>
               {chat.messages.length > 0 && <button type="button" onClick={chat.reset} className="rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-[var(--accent)]">+ New</button>}
               <button type="button" onClick={showSearch} className="rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-[var(--accent)]">Search</button>
-              <span className="rounded-lg bg-[var(--brand-primary)] px-3 py-2 text-sm font-semibold text-[var(--primary-foreground)]">Ask Dory</span>
+              <button type="button" className="dory-search-close" aria-label="Close Ask Dory" onClick={closeDialog}>
+                <CatalogIcon name="close" className="size-5" aria-hidden="true" />
+              </button>
             </div>
             <ChatAssistant chat={chat} onNavigate={() => { onNavigate(); setOpen(false) }} onSearch={showSearch} />
           </>}

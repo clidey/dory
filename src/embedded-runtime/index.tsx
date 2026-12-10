@@ -59,6 +59,7 @@ type Labels = {
   sections: string;
   onThisPage: string;
   searchPages: string;
+  searchClose: string;
   findPage: string;
   choosePage: string;
   rendering: string;
@@ -116,6 +117,7 @@ const defaultLabels: Labels = {
   sections: 'Sections',
   onThisPage: 'On this page',
   searchPages: 'Search documentation',
+  searchClose: 'Close search',
   findPage: 'Find a page',
   choosePage: 'Choose documentation page',
   rendering: 'Rendering documentation…',
@@ -317,7 +319,7 @@ function ChatDialog({ initialQuery, onClose, onSearch }: { initialQuery: string;
         <div className="min-w-0 flex-1"><h2 className="text-base font-semibold">{labels.askDory}</h2><p className="text-xs text-muted-foreground">{labels.chatGrounded}</p></div>
         {chat.messages.length > 0 && <Button type="button" variant="ghost" size="sm" onClick={chat.reset}>+ {labels.chatNew}</Button>}
         <Button type="button" variant="ghost" size="sm" onClick={onSearch}>{labels.chatSearch}</Button>
-        <Button type="button" variant="ghost" size="sm" aria-label={labels.chatClose} onClick={onClose}><CatalogIcon name="close" className="size-4" /></Button>
+        <button type="button" className="dory-search-close" aria-label={labels.chatClose} onClick={onClose}><CatalogIcon name="close" className="size-5" aria-hidden="true" /></button>
       </div>
       <ChatAssistant chat={chat} onNavigate={onClose} onSearch={onSearch}
         siteName={site.name ?? labels.documentation} questions={questions} intro={labels.chatIntro}
@@ -384,6 +386,7 @@ function EmbeddedSearchDialog({ page, pages, query, setQuery, indexing, onClose,
           placeholder={labels.searchPages} aria-label={labels.searchPages} aria-controls="dory-embedded-search-results" aria-activedescendant={optionCount ? `dory-search-result-${selected}` : undefined} />
         <span className="dory-search-active" aria-current="page">Search</span>
         {chatEnabled && <button type="button" className="dory-search-ask-button" onClick={onAsk}>{labels.askDory}</button>}
+        <button type="button" className="dory-search-close" aria-label={labels.searchClose} onClick={onClose}><CatalogIcon name="close" className="size-5" aria-hidden="true" /></button>
       </div>
       <div id="dory-embedded-search-results" className="max-h-[60vh] overflow-y-auto border-t border-[var(--border)]">
         {hasAsk && <button id="dory-search-result-0" type="button" onMouseEnter={() => setSelected(0)} onClick={onAsk} className={`dory-search-result flex w-full items-center gap-4 px-8 py-3 text-left ${selected === 0 ? 'bg-[var(--accent)]' : ''}`}>

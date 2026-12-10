@@ -789,6 +789,22 @@ article .dory-h2 .dory-anchor {
     background: var(--card);
 }
 
+.dory-search-close {
+    display: grid;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 0.625rem;
+    color: var(--muted-foreground);
+
+    &:hover,
+    &:focus-visible {
+        background: var(--accent);
+        color: var(--foreground);
+    }
+}
+
 .dory-search-footer {
     display: flex;
     flex-wrap: wrap;
