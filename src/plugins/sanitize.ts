@@ -1,18 +1,4 @@
-import { visit } from 'unist-util-visit';
-
-// This plugin replaces mdxTextExpression nodes with inlineCode for safety.
-export const remarkSafeVars = () => {
-  return (tree: any) => {
-    visit(tree, 'mdxTextExpression', (node: any, index: number | undefined, parent: any) => {
-      if (parent && typeof index === 'number') {
-        parent.children[index] = {
-          type: 'inlineCode',
-          value: node.value
-        };
-      }
-    });
-  };
-};
+export { remarkSafeVars } from '../../bin/mdx-headings.ts';
 
 const KNOWN_COMPONENTS = [
   // Text components

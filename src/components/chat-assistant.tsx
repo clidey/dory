@@ -6,6 +6,7 @@ import { CatalogIcon, Button, copyToClipboard } from '@clidey/ux';
 import docsConfig from '../../docs/dory.json' with { type: 'json' };
 import type { DoryConfig } from '../types/config';
 import { ChatAnswer, type ChatMedia } from './chat-answer';
+import { maxChatHistoryLength, serializeChatRequest } from '../../bin/chat-request';
 
 export type Citation = { id: string; title: string; url: string; excerpt: string };
 export type Message = { role: 'user' | 'assistant'; content: string; citations?: Citation[]; media?: ChatMedia[]; followUps?: string[] };
@@ -30,7 +31,7 @@ const defaultTransport: ChatTransport = {
     const response = await fetch(withBase('/api/chat'), {
       method: 'POST', credentials: 'same-origin', signal,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, history, pathname }),
+      body: serializeChatRequest(message, history, pathname),
     });
     const result = await response.json() as { answer?: string; citations?: Citation[]; media?: ChatMedia[]; followUps?: string[]; error?: string };
     if (!response.ok) throw new ChatRequestError(result.error || 'The answer is unavailable right now.', response.status);
@@ -96,7 +97,7 @@ export function useChatAssistant(options: { transport?: ChatTransport; initialMe
   async function ask(question = draft) {
     const text = question.trim();
     if (busy || text.length < 3 || text.length > 600) return;
-    const previous = messages.slice(-6).map(({ role, content }) => ({ role, content }));
+    const previous = messages.slice(-maxChatHistoryLength).map(({ role, content }) => ({ role, content }));
     setMessages(current => [...current, { role: 'user', content: text }]);
     setDraft('');
     setError('');

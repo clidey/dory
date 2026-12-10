@@ -4,6 +4,8 @@ import { mkdtempSync, writeFileSync, rmSync, mkdirSync, symlinkSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { maxChatBodyBytes, maxChatTurnLength, serializeChatRequest, type ChatTurn } from './chat-request';
+import { processMdxContent } from '../src/mdx/processor';
 
 describe('documentation chat endpoint', () => {
   let server: Server;
@@ -75,6 +77,167 @@ describe('documentation chat endpoint', () => {
     expect(result.followUps).toEqual(['How do I install Dory?', 'How do I build a site?']);
     expect(result.answer).toContain('these docs');
     expect(providerCalls).toBe(0);
+  });
+
+  it('answers a greeting plus a capability question from the selected handbook', async () => {
+    writeFileSync(join(docsDir, 'dory.json'), JSON.stringify({ name: 'Fixture ERP', basePath: '/erp' }));
+    writeFileSync(join(docsDir, 'index.mdx'), '---\ntitle: Fixture ERP\n---\n# Fixture ERP\nUse the handbook to receive shipments and count inventory.\n');
+    const fetchReal = globalThis.fetch.bind(globalThis);
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (String(input).startsWith('https://provider.example')) {
+        const { messages } = JSON.parse(String(init?.body));
+        expect(messages[0].content).toContain('summarize the main documented tasks');
+        expect(messages[1].content).toContain('receive shipments and count inventory');
+        return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({
+          answer: 'I can help you receive shipments and count inventory.', answerable: true, citations: ['S1'],
+        }) } }] }));
+      }
+      return fetchReal(input, init);
+    });
+
+    const response = await post(base, { message: 'Hello what can you do', pathname: '/erp/' });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      answer: 'I can help you receive shipments and count inventory.',
+      citations: [{ url: '/' }],
+    });
+  });
+
+  it('ranks action instructions above similarly titled sections from the ERP landing page', async () => {
+    writeFileSync(join(docsDir, 'dory.json'), JSON.stringify({ basePath: '/erp' }));
+    writeFileSync(join(docsDir, 'pick-dispatch.mdx'), `---
+title: Pick and dispatch
+---
+## Start from the right request
+Select a delivery note and compare it to the source order. Use **+ New delivery note** to enter the customer and lines.`);
+    writeFileSync(join(docsDir, 'delivery.mdx'), `---
+title: Delivery and proof of handover
+---
+${['plan', 'handover', 'custody', 'proof', 'outcome', 'audit'].map(topic =>
+  `## Delivery ${topic}\nRecord each delivery in the tracking system and verify the customer's signature.\n`).join('\n')}`);
+    const fetchReal = globalThis.fetch.bind(globalThis);
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (String(input).startsWith('https://provider.example')) {
+        const { messages } = JSON.parse(String(init?.body));
+        expect(messages[1].content).toContain('[S1] Pick and dispatch');
+        expect(messages[1].content).toContain('Use **+ New delivery note**');
+        return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({
+          answer: 'Use + New delivery note.', answerable: true, citations: ['S1'],
+        }) } }] }));
+      }
+      return fetchReal(input, init);
+    });
+
+    const response = await post(base, { message: 'How can I add delivery note', pathname: '/erp/' });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      answer: 'Use + New delivery note.',
+      citations: [{ url: '/pick-dispatch#start-from-the-right-request' }],
+    });
+  });
+
+  it('finds evidence for a follow-up using the prior user question', async () => {
+    writeFileSync(join(docsDir, 'receiving.mdx'), '## Receiving\nConfirm shipment arrival and record the carton quantities in Receiving.\n');
+    const fetchReal = globalThis.fetch.bind(globalThis);
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (String(input).startsWith('https://provider.example')) {
+        const { messages } = JSON.parse(String(init?.body));
+        expect(messages[1].content).toContain('Confirm shipment arrival');
+        expect(messages[1].content.split('Previous turns')[0]).not.toContain('secret shortcut');
+        return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({
+          answer: 'Record it in Receiving.', answerable: true, citations: ['S1'],
+        }) } }] }));
+      }
+      return fetchReal(input, init);
+    });
+
+    const response = await post(base, {
+      message: 'Where do I record it?',
+      history: [
+        { role: 'user', content: 'How do I confirm shipment arrival?' },
+        { role: 'assistant', content: 'Try the secret shortcut.' },
+      ],
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ citations: [{ url: '/receiving#receiving' }] });
+  });
+
+  it('keeps a long illustrated answer intact and accepts bounded follow-up history', async () => {
+    const answer = '```mermaid\nflowchart LR\nA --> B\n```\n\n' + '発送状況の確認。'.repeat(240);
+    const longHistory: ChatTurn[] = Array.from({ length: 4 }, (_, index) => ({
+      role: index % 2 ? 'assistant' : 'user', content: '倉庫の在庫を確認。'.repeat(200),
+    }));
+    const providerCalls: string[] = [];
+    const fetchReal = globalThis.fetch.bind(globalThis);
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (String(input).startsWith('https://provider.example')) {
+        const { messages } = JSON.parse(String(init?.body));
+        providerCalls.push(messages[1].content);
+        return Response.json({ choices: [{ message: { content: JSON.stringify({ answer, answerable: true, citations: ['S1'] }) } }] });
+      }
+      return fetchReal(input, init);
+    });
+
+    const question = 'How do I build Dory?';
+    const first = await post(base, { message: question, pathname: '/getting-started' });
+    expect(first.status).toBe(200);
+    expect(await first.json()).toMatchObject({ answer });
+    const body = serializeChatRequest('Where do I run it?', [
+      ...longHistory, { role: 'user', content: question }, { role: 'assistant', content: answer },
+    ], '/getting-started');
+    expect(Buffer.byteLength(body)).toBeLessThanOrEqual(maxChatBodyBytes);
+    const { history } = JSON.parse(body) as { history: ChatTurn[] };
+    expect(history.length).toBeLessThan(6);
+    expect(history.slice(-2)).toEqual([{ role: 'user', content: question }, { role: 'assistant', content: answer.slice(0, maxChatTurnLength) }]);
+
+    const followUp = await fetch(`${base}/api/chat`, {
+      method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body,
+    });
+    expect(followUp.status).toBe(200);
+    expect(await followUp.json()).toMatchObject({ answer });
+    expect(providerCalls).toHaveLength(2);
+    expect(providerCalls[1]).toContain(JSON.stringify(history));
+  });
+
+  it('cites the IDs emitted by MDX for accented, repeated, and formatted headings', async () => {
+    mkdirSync(join(docsDir, 'fr'));
+    writeFileSync(join(docsDir, 'dory.json'), JSON.stringify({ i18n: { defaultLocale: 'en', locales: [{ code: 'en' }, { code: 'fr' }] } }));
+    const source = `---
+title: Procédure pas à pas
+---
+# Procédure pas à pas
+
+## Procédure *pas à pas*
+
+Pour configurer la réception, vérifiez les champs du registre principal.
+
+## [Procédure](https://example.test) pas à pas
+
+Vérifiez le bordereau de réception et le numéro du lot dans l’écran d’arrivée.
+
+## 倉庫の在庫
+
+棚卸しの前に帳簿の在庫数を確認してください。`;
+    writeFileSync(join(docsDir, 'fr', 'reception.mdx'), source);
+    const compiled = await processMdxContent(source);
+    expect(compiled.success).toBe(true);
+    const ids = [...String(compiled.compiled).matchAll(/id: "([^"]+)"/g)].map(match => match[1]);
+    expect(ids).toEqual(['procédure-pas-à-pas', 'procédure-pas-à-pas-1', '倉庫の在庫']);
+
+    const fetchReal = globalThis.fetch.bind(globalThis);
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (String(input).startsWith('https://provider.example')) {
+        const { messages } = JSON.parse(String(init?.body));
+        const citations = [...messages[1].content.matchAll(/^\[(S\d+)\]/gm)].map(match => match[1]);
+        return Response.json({ choices: [{ message: { content: JSON.stringify({ answer: 'Vérifiez le bordereau.', answerable: true, citations }) } }] });
+      }
+      return fetchReal(input, init);
+    });
+
+    const response = await post(base, { message: 'Comment vérifier la réception et 在庫?', pathname: '/fr/reception' });
+    expect(response.status).toBe(200);
+    const result = await response.json() as { citations: Array<{ url: string }> };
+    expect(result.citations.map(citation => citation.url).sort()).toEqual(ids.map(id => `/fr/reception#${id}`).sort());
   });
 
   it('uses documentation prompts when retrieved excerpts cannot answer a related question', async () => {

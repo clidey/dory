@@ -574,7 +574,7 @@ window.addEventListener('message', event => {
     const answer = typeof chatResult.answer === 'string' && chatResult.answer.length <= 6_000 ? chatResult.answer : undefined;
     const error = typeof chatResult.error === 'string' && chatResult.error.length <= 300 ? chatResult.error : undefined;
     const citations = Array.isArray(chatResult.citations) ? chatResult.citations.slice(0, 5).flatMap(item => {
-      if (!item || typeof item.path !== 'string' || !/^docs\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.mdx(?:#[a-zA-Z0-9_-]+)?$/.test(item.path)) return [];
+      if (!item || typeof item.path !== 'string' || !/^docs\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.mdx(?:#[\p{L}\p{M}\p{N}_-]+)?$/u.test(item.path)) return [];
       const pagePath = item.path.split('#', 1)[0];
       if (!manifest.has(pagePath) || !pagePath.startsWith(activeDocsRoot)) return [];
       const title = typeof item.title === 'string' && item.title.length <= 200 ? item.title : manifest.get(pagePath)!;

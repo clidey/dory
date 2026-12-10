@@ -19,6 +19,8 @@
     "dist/runtime",
     "dist-server",
     "bin/chat-server.ts",
+    "bin/chat-request.ts",
+    "bin/mdx-headings.ts",
     "bin/styles.ts",
     "bin/embedded-css.ts",
     "docs",
