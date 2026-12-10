@@ -1,4 +1,4 @@
-import { createProcessor } from '@mdx-js/mdx';
+import { compileSync } from '@mdx-js/mdx';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import { visit } from 'unist-util-visit';
@@ -52,9 +52,8 @@ export function readMdxHeadingIds(body: string): Map<number, string> {
       }
     });
   };
-  const processor = createProcessor({ remarkPlugins: [remarkGfm, remarkSafeVars], rehypePlugins: [rehypeSlug, collectHeadingIds] });
   try {
-    processor.runSync(processor.parse(body));
+    compileSync(body, { remarkPlugins: [remarkGfm, remarkSafeVars], rehypePlugins: [rehypeSlug, collectHeadingIds] });
   } catch {
     // A page link is still usable if the source cannot be parsed for anchors.
     ids.clear();
