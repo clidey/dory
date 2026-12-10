@@ -93,6 +93,102 @@ describe('documentation chat endpoint', () => {
     expect(result.followUps).toEqual(['How do I get started with Dory?', 'What can I do with Dory?']);
   });
 
+  it('uses the same localized fallback for missing sources and unsupported model answers', async () => {
+    mkdirSync(join(docsDir, 'fr'));
+    writeFileSync(join(docsDir, 'dory.json'), JSON.stringify({
+      i18n: { defaultLocale: 'en', locales: [{ code: 'en' }, { code: 'fr' }] },
+      chat: { suggestedQuestions: ['How do I install Dory?'] },
+    }));
+    writeFileSync(join(docsDir, 'fr', 'install.mdx'), '# Installation\nUtilisez pnpm pour installer Dory et créer un site de documentation.\n');
+    const fetchReal = globalThis.fetch.bind(globalThis);
+    let providerCalls = 0;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (String(input).startsWith('https://provider.example')) {
+        providerCalls++;
+        const result = { answer: 'The excerpts do not explain that.', answerable: false, citations: [], followUps: ['What else can I do?'] };
+        return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(result) } }] }));
+      }
+      return fetchReal(input, init);
+    });
+
+    const noMatch = await post(base, { message: 'TallyPrime?', pathname: '/fr/install' });
+    expect(noMatch.status).toBe(200);
+    const fallback = await noMatch.json();
+    expect(fallback).toEqual({ answer: expect.stringContaining('Je n’ai pas trouvé'), citations: [], followUps: [] });
+    expect(providerCalls).toBe(0);
+
+    const unsupported = await post(base, { message: 'TallyPrime avec pnpm?', pathname: '/fr/install' });
+    expect(unsupported.status).toBe(200);
+    expect(await unsupported.json()).toEqual(fallback);
+    expect(providerCalls).toBe(1);
+  });
+
+  it.each([
+    ['en', "I couldn't find"],
+    ['hi', 'जवाब नहीं मिला'],
+    ['my', 'ရှာမတွေ့ပါ'],
+    ['km', 'រកមិនឃើញចម្លើយ'],
+    ['zh-Hans', '没有在这份文档中找到答案'],
+    ['zh-Hant', '沒有在這份文件中找到答案'],
+    ['es', 'No encontré'],
+    ['fr', 'Je n’ai pas trouvé'],
+    ['de', 'nichts gefunden'],
+    ['pt-BR', 'Não encontrei'],
+    ['ar', 'لم أجد إجابة'],
+    ['bn', 'উত্তর খুঁজে পাইনি'],
+    ['ur', 'جواب نہیں ملا'],
+    ['ru', 'не нашёл ответа'],
+    ['ja', '回答が見つかりませんでした'],
+    ['ko', '답변을 찾지 못했습니다'],
+    ['id', 'Saya tidak menemukan'],
+    ['vi', 'Tôi không tìm thấy'],
+    ['th', 'ฉันไม่พบคำตอบ'],
+    ['tr', 'yanıtını bulamadım'],
+    ['it', 'Non ho trovato'],
+  ])('uses a built-in fallback for the Warehouse locale %s', async (locale, expectedText) => {
+    const locales = locale === 'en' ? [{ code: 'en' }] : [{ code: 'en' }, { code: locale }];
+    writeFileSync(join(docsDir, 'dory.json'), JSON.stringify({ i18n: { defaultLocale: 'en', locales } }));
+    const fetchReal = globalThis.fetch.bind(globalThis);
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      if (String(input).startsWith('https://provider.example')) throw new Error('The fallback should use a built-in translation.');
+      return fetchReal(input, init);
+    });
+
+    const pathname = locale === 'en' ? '/install' : `/${locale}/install`;
+    const response = await post(base, { message: 'TallyPrime?', pathname });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ answer: expect.stringContaining(expectedText), citations: [] });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('translates only the canned message for locales outside the built-in catalog', async () => {
+    writeFileSync(join(docsDir, 'dory.json'), JSON.stringify({
+      i18n: { defaultLocale: 'sv', locales: [{ code: 'sv' }, { code: 'da', chat: { noAnswer: 'Jeg kunne ikke finde et svar her.' } }] },
+    }));
+    const fetchReal = globalThis.fetch.bind(globalThis);
+    let translations = 0;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (String(input).startsWith('https://provider.example')) {
+        translations++;
+        const { messages } = JSON.parse(String(init?.body));
+        expect(messages).toEqual([
+          { role: 'system', content: expect.stringContaining('tag sv.') },
+          { role: 'user', content: "I couldn't find that in these docs. I can help with the topics covered here instead." },
+        ]);
+        return new Response(JSON.stringify({ choices: [{ message: { content: 'Jag hittade inget svar i dokumentationen.' } }] }));
+      }
+      return fetchReal(input, init);
+    });
+
+    const defaultLocale = await post(base, { message: 'TallyPrime?', pathname: '/getting-started', history: [{ role: 'user', content: 'Earlier question' }] });
+    expect(defaultLocale.status).toBe(200);
+    expect(await defaultLocale.json()).toEqual({ answer: 'Jag hittade inget svar i dokumentationen.', citations: [], followUps: [] });
+    const configured = await post(base, { message: 'TallyPrime?', pathname: '/da/install' });
+    expect(configured.status).toBe(200);
+    expect(await configured.json()).toEqual({ answer: 'Jeg kunne ikke finde et svar her.', citations: [], followUps: [] });
+    expect(translations).toBe(1);
+  });
+
   it('rejects cross-origin requests before contacting the provider', async () => {
     const provider = vi.spyOn(globalThis, 'fetch');
     const response = await post(base, { message: 'How do I build Dory?' }, 'https://attacker.example');
@@ -205,24 +301,54 @@ describe('documentation chat endpoint', () => {
     expect(await publicRequest()).toBe(429);
   });
 
-  it('keeps translated answers in the requested locale', async () => {
-    mkdirSync(join(docsDir, 'fr'));
-    writeFileSync(join(docsDir, 'dory.json'), JSON.stringify({ i18n: { defaultLocale: 'en', locales: [{ code: 'en' }, { code: 'fr' }] } }));
-    writeFileSync(join(docsDir, 'fr', 'getting-started.mdx'), '---\ntitle: Commencer\n---\n# Commencer\nInstallez Dory avec pnpm et lancez dory build pour créer votre documentation.\n');
+  it('uses the selected documentation locale for sources and replies even when the conversation is in another language', async () => {
+    mkdirSync(join(docsDir, 'fr', 'v1'), { recursive: true });
+    writeFileSync(join(docsDir, 'dory.json'), JSON.stringify({
+      basePath: '/manual',
+      i18n: { defaultLocale: 'en', locales: [{ code: 'en' }, { code: 'fr' }] },
+      versions: [{ id: 'v1' }],
+    }));
+    writeFileSync(join(docsDir, 'fr', 'v1', 'démarrage.mdx'), '# Démarrage\nInstallez Dory avec pnpm et lancez dory build pour créer votre documentation.\n');
     const fetchReal = globalThis.fetch.bind(globalThis);
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
       if (String(input).startsWith('https://provider.example')) {
         const request = JSON.parse(String(init?.body)) as { messages: Array<{ content: string }> };
-        expect(request.messages[1].content).toContain('/fr/getting-started');
-        expect(request.messages[1].content).not.toContain('(\/getting-started)');
-        return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ answer: 'Lancez dory build.', answerable: true, citations: ['S1'] }) } }] }), { status: 200 });
+        const translated = request.messages[1].content.includes('/manual/fr/');
+        expect(request.messages[0].content).toContain(`answer and all follow-up questions in the selected documentation language (${translated ? 'fr' : 'en'})`);
+        expect(request.messages[1].content).toContain(translated ? '(/fr/v1/démarrage' : '(/getting-started');
+        expect(request.messages[1].content).not.toContain(translated ? '(/getting-started' : '(/fr/');
+        const result = { answer: translated ? 'Lancez dory build.' : 'Run dory build.', answerable: true, citations: ['S1'] };
+        return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(result) } }] }), { status: 200 });
       }
       return fetchReal(input, init);
     });
-    const response = await post(base, { message: 'Comment utiliser Dory avec pnpm?', pathname: '/fr/getting-started' });
+    const response = await post(base, {
+      message: 'How do I build with pnpm?', pathname: '/manual/fr/v1/d%C3%A9marrage',
+      history: [{ role: 'assistant', content: 'You can install Dory with pnpm.' }],
+    });
     expect(response.status).toBe(200);
-    const result = JSON.parse(await response.text()) as { citations: Array<{ url: string }> };
-    expect(result.citations[0].url).toMatch(/^\/fr\//);
+    expect(await response.json()).toMatchObject({ answer: 'Lancez dory build.', citations: [{ url: expect.stringMatching(/^\/fr\/v1\//) }] });
+
+    const defaultResponse = await post(base, { message: 'Comment utiliser Dory avec pnpm?', pathname: '/manual/getting-started' });
+    expect(defaultResponse.status).toBe(200);
+    expect(await defaultResponse.json()).toMatchObject({ answer: 'Run dory build.', citations: [{ url: expect.stringMatching(/^\/getting-started/) }] });
+  });
+
+  it('retrieves translated sources for a question written without spaces', async () => {
+    mkdirSync(join(docsDir, 'ja'));
+    writeFileSync(join(docsDir, 'dory.json'), JSON.stringify({ i18n: { defaultLocale: 'en', locales: [{ code: 'en' }, { code: 'ja' }] } }));
+    writeFileSync(join(docsDir, 'ja', 'install.mdx'), '# インストール\nこの手順ではアプリケーションをインストールする方法を説明します。\n');
+    const fetchReal = globalThis.fetch.bind(globalThis);
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (String(input).startsWith('https://provider.example')) {
+        const result = { answer: 'インストール手順をご覧ください。', answerable: true, citations: ['S1'] };
+        return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(result) } }] }));
+      }
+      return fetchReal(input, init);
+    });
+    const response = await post(base, { message: 'インストール方法は？', pathname: '/ja/install' });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ citations: [{ url: expect.stringMatching(/^\/ja\/install/) }] });
   });
 
   it('rejects oversized questions before a model call', async () => {

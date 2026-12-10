@@ -7,6 +7,8 @@ description: Add a cited documentation assistant with server-side credentials an
 
 Dory can add an **Ask Dory** assistant to your site. It is optional. The browser sends questions to a same-origin `/api/chat` endpoint; only the server calls your model provider. Answers include links to the documentation sections used as sources. When the docs have no matching source, the assistant says it cannot find the answer.
 
+Chat uses the selected documentation language for replies and for the message shown when the docs cannot answer. To supply your own wording, set `chat.noAnswer` in the relevant entry in `i18n.locales`. Dory uses a built-in translation when available. For other languages, it sends only the standard message to the configured model for translation.
+
 ## Configure a model
 
 Set these environment variables on the server running `dory dev` or `dory preview`:

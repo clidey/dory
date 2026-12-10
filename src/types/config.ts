@@ -146,6 +146,8 @@ export interface DoryVersion {
 export interface DoryLocale {
   code: string;
   label: string;
+  /** Localized chat response when the documentation cannot answer a question. */
+  chat?: { noAnswer?: string };
   /** Optional translated tab and group labels; page keys remain the same. */
   navigation?: DoryNavigation;
   /** Navigation for translated older versions, keyed by version ID. */
