@@ -52,6 +52,7 @@ node bin/dist/dory.js help     # CLI command list (init, dev, check, build, prev
 ## Rules and Gotchas
 
 - `src/mdx/processor.ts` is the single source of truth for MDX compilation settings.
+- Preact's Vite setup is `src/plugins/preact.ts` (JSX runtime, React aliases, hot reload, `preact/debug` in dev). Don't add `@preact/preset-vite` back: it bundles a prerender plugin Dory doesn't use, whose HTML and CSS-selector parsers every install then downloads.
 - New MDX components are exported from `src/mdx/mdx.tsx`; `src/components/mdx-provider.tsx` passes that module to `MDXProvider`.
 - Navigation and routes come from `docs/dory.json`; navigation changes go there.
 - The CLI build (`bin/dory.ts`) stages the user's files into the package's own `docs/` directory with a verified backup and restore, then runs `build:docs`. A user project with its own top-level `docs/` directory is rejected.

@@ -1,7 +1,7 @@
 import { fontPreloads } from './src/plugins/font-preloads.ts';
 import { uxPureFactories } from './src/plugins/ux-tree-shaking.ts';
 import { defineConfig } from 'vite';
-import preact from '@preact/preset-vite';
+import { preact } from './src/plugins/preact.ts';
 import mdx from '@mdx-js/rollup';
 import tailwindcss from '@tailwindcss/vite'
 import { unifiedMdxPreprocessor } from './src/plugins/unified-mdx-plugin.ts';
