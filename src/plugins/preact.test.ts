@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import type { Plugin, ResolvedConfig, UserConfig } from 'vite';
 import { preact } from './preact';
 
-const plugins = preact().flat() as Plugin[];
+const plugins = ((await preact()) as unknown[]).flat(3) as Plugin[];
 const named = (name: string) => plugins.find(plugin => plugin?.name === name)!;
 
 describe('preact plugin', () => {

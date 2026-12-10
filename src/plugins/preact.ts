@@ -10,8 +10,10 @@ import { normalizePath, type Plugin, type PluginOption, type ResolvedConfig } fr
  * prerender plugin Dory never enabled, and with it an HTML parser and CSS
  * selector libraries that every Dory install had to download.
  */
-export function preact(): PluginOption[] {
-  return [preactConfig(), preactDebug(), prefresh({ parserPlugins: ['importMeta', 'explicitResourceManagement', 'topLevelAwait'] })];
+export async function preact(): Promise<PluginOption[]> {
+  // @prefresh/vite 4 resolves its plugin asynchronously and, on Vite 8, uses
+  // Oxc. Passing parserPlugins would switch it to Babel, which isn't installed.
+  return [preactConfig(), preactDebug(), await prefresh()];
 }
 
 function preactConfig(): Plugin {

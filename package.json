@@ -74,7 +74,7 @@
     "@mdx-js/rollup": "3.1.1",
     "@modelcontextprotocol/node": "2.1.2",
     "@modelcontextprotocol/server": "2.4.0",
-    "@prefresh/vite": "2.4.12",
+    "@prefresh/vite": "4.0.1",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "4.3.5",
     "classnames": "2.5.1",
