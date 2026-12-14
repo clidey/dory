@@ -1,4 +1,4 @@
-FROM node:26.12.1-alpine3.24 AS builder
+FROM node:26.14.0-alpine3.24 AS builder
 
 RUN npm install -g pnpm@12.13.0
 WORKDIR /app
@@ -8,7 +8,7 @@ COPY . .
 RUN pnpm run build:docs && pnpm run build:server
 
 # The Node server can report page and AI crawler requests to PostHog.
-FROM node:26.12.1-alpine3.24
+FROM node:26.14.0-alpine3.24
 WORKDIR /app
 COPY --from=builder /app/dist-server ./server
 COPY --from=builder /app/dist ./dist
