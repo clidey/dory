@@ -53,6 +53,10 @@ export function buildPageMetadata(config: Partial<DoryConfig>, page: SeoPage, pa
   const title = pageTitle(page.title || config.title || name, config);
   const description = page.description || config.description || `Read ${page.title || name} in the ${name} documentation.`;
   const scope = contentScope(config as DoryConfig, page.path);
+  const directory = scope.page === '/';
+  const subject = seo.subject;
+  const section = subject?.sections?.[scope.page.split('/')[1]];
+  const about = subject ? [{ '@id': subject.id }, ...(typeof section === 'string' ? [{ '@id': section }] : [])] : [];
   const lang = config.i18n ? scope.locale : (seo.locale || 'en').replace(/_/g, '-');
   const rawImage = page.image || page.ogImage || generatedImage || seo.ogImage || config.image || '';
   const image = seoAssetUrl(config, rawImage);
@@ -64,7 +68,7 @@ export function buildPageMetadata(config: Partial<DoryConfig>, page: SeoPage, pa
   const meta: Record<string, string> = {
     description, robots,
     'og:title': title, 'og:description': description, 'og:site_name': name,
-    'og:type': page.path === '/' ? 'website' : 'article', 'og:locale': lang.replace(/-/g, '_'),
+    'og:type': directory ? 'website' : 'article', 'og:locale': lang.replace(/-/g, '_'),
     'twitter:card': image ? seo.twitterCard || 'summary_large_image' : 'summary',
     'twitter:title': title, 'twitter:description': description,
     ...(canonical ? { 'og:url': canonical } : {}),
@@ -86,16 +90,21 @@ export function buildPageMetadata(config: Partial<DoryConfig>, page: SeoPage, pa
     const defaultLink = alternates.find(entry => entry.lang === config.i18n?.defaultLocale);
     if (defaultLink) alternates.push({ ...defaultLink, lang: 'x-default' });
   }
-  const organization = {
+  const publisher = seo.publisher;
+  const organization = publisher ? {
+    '@type': 'Organization', '@id': publisher.id, name: publisher.name, url: publisher.url,
+    logo: publisher.logo, legalName: publisher.legalName, sameAs: publisher.sameAs,
+  } : {
     '@type': 'Organization', name: seo.author || name,
     ...(base ? { '@id': `${base}/#organization`, url: `${base}/` } : {}),
     ...(config.logo?.light || config.logo?.dark ? { logo: seoAssetUrl(config, config.logo?.light || config.logo!.dark) } : {}),
   };
   const website = {
     '@type': 'WebSite', name, inLanguage: lang,
-    ...(base ? { '@id': `${base}/#website`, url: `${base}/`, publisher: { '@id': `${base}/#organization` } } : {}),
+    ...(base ? { '@id': `${base}/#website`, url: `${base}/`, publisher: { '@id': organization['@id'] } } : {}),
   };
   const webpage = {
+    ...(subject ? { about } : {}),
     '@type': 'WebPage', name: title, description, inLanguage: lang,
     ...(canonical ? { '@id': `${canonical}#webpage`, url: canonical, isPartOf: { '@id': `${base}/#website` } } : {}),
     ...(image ? { primaryImageOfPage: { '@type': 'ImageObject', url: image, ...(generated ? { width: 1200, height: 630 } : {}) } } : {}),
@@ -104,7 +113,11 @@ export function buildPageMetadata(config: Partial<DoryConfig>, page: SeoPage, pa
   const article = {
     '@type': 'TechArticle', headline: title, description, inLanguage: lang,
     ...(canonical ? { '@id': `${canonical}#article`, url: canonical, mainEntityOfPage: { '@id': `${canonical}#webpage` }, isPartOf: { '@id': `${base}/#website` } } : {}),
-    publisher: organization, author: { '@type': 'Organization', name: page.author || seo.author || name },
+    ...(subject ? { about } : {}),
+    publisher: publisher ? { '@id': publisher.id } : organization,
+    author: publisher && (page.author || seo.author || publisher.name) === publisher.name
+      ? { '@id': publisher.id }
+      : { '@type': 'Organization', name: page.author || seo.author || name },
     ...(image ? { image } : {}), ...(modified ? { dateModified: modified } : {}), ...(published ? { datePublished: published } : {}),
   };
   // Include only ancestors which have published pages, never invented folder URLs.
@@ -115,7 +128,7 @@ export function buildPageMetadata(config: Partial<DoryConfig>, page: SeoPage, pa
     '@type': 'BreadcrumbList', ...(canonical ? { '@id': `${canonical}#breadcrumb` } : {}),
     itemListElement: crumbs.map((entry, index) => ({ '@type': 'ListItem', position: index + 1, name: entry.title || name, ...(base ? { item: `${base}${entry.path}` } : {}) })),
   };
-  return { title, lang, canonical, meta, alternates, schema: { '@context': 'https://schema.org', '@graph': [organization, website, webpage, ...(page.path === '/' ? [] : [article, breadcrumb])] } };
+  return { title, lang, canonical, meta, alternates, schema: { '@context': 'https://schema.org', '@graph': [organization, website, webpage, ...(directory ? [] : [article]), ...(page.path === '/' ? [] : [breadcrumb])] } };
 }
 
 export function isManagedMeta(key: string): boolean {

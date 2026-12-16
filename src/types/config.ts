@@ -109,6 +109,10 @@ export interface DoryAnalytics {
 }
 
 export interface DorySeo {
+  /** Public identity shared across sites published by the same organization. */
+  publisher?: { id: string; name: string; url: string; logo?: string; legalName?: string; sameAs?: string[] };
+  /** Stable product IDs for the manual and optional first-level sections. */
+  subject?: { id: string; sections?: Record<string, string> };
   /** Applied to page titles; %s is the page title. Default: "%s — <site name>". */
   titleTemplate?: string;
   keywords?: string[];
