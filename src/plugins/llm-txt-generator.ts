@@ -6,7 +6,6 @@ import {
   getNavigationOrder,
   parseFrontmatter,
   findMdxFilesMap,
-  pathFromFilename,
   getSiteUrl,
 } from './shared.ts';
 
@@ -66,8 +65,7 @@ export function generateLlmsIndex(docsDir: string): string {
           listed.add(fileKey);
           const raw = fs.readFileSync(mdxFilesMap[fileKey], 'utf-8');
           const { data } = parseFrontmatter(raw);
-          const routePath = pathFromFilename(mdxFilesMap[fileKey], docsDir);
-          const url = `${baseUrl}${routePath}.mdx`;
+          const url = `${baseUrl}/${fileKey}.mdx`;
           const title = data.title || page;
           links.push(data.description ? `- [${title}](${url}): ${data.description}` : `- [${title}](${url})`);
         } else if (typeof entry === 'object' && entry.pages) {
@@ -89,8 +87,7 @@ export function generateLlmsIndex(docsDir: string): string {
     for (const fileKey of additional) {
       const raw = fs.readFileSync(mdxFilesMap[fileKey], 'utf-8');
       const { data } = parseFrontmatter(raw);
-      const routePath = pathFromFilename(mdxFilesMap[fileKey], docsDir);
-      output += `- [${data.title || fileKey}](${baseUrl}${routePath}.mdx)${data.description ? `: ${data.description}` : ''}\n`;
+      output += `- [${data.title || fileKey}](${baseUrl}/${fileKey}.mdx)${data.description ? `: ${data.description}` : ''}\n`;
     }
   }
 

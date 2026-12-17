@@ -47,3 +47,25 @@ test('alternate languages include only published indexable translations of the s
   expect(metadata.alternates.map(link => link.lang)).toEqual(['en', 'fr', 'x-default']);
   expect(metadata.alternates[0].href).toBe('https://docs.example.com/manual/v1/start');
 });
+
+test('publisher and subjects survive locale changes without replacing bylines', () => {
+  const publisher = { id: 'https://example.com/#company', name: 'Example', url: 'https://example.com/' };
+  const site = {
+    ...config,
+    i18n: { defaultLocale: 'en', locales: [{ code: 'en', label: 'English' }, { code: 'fr', label: 'Français' }] },
+    seo: { publisher, subject: { id: 'https://example.com/#suite', sections: { stock: 'https://example.com/#stock' } } },
+  };
+  const get = (path: string, author?: string) =>
+    buildPageMetadata(site, { path, title: 'Guide', author });
+  const graph = get('/fr/stock/guide').schema['@graph'];
+  expect(graph).toEqual(expect.arrayContaining([
+    expect.objectContaining({ '@type': 'Organization', '@id': publisher.id, url: publisher.url }),
+    expect.objectContaining({ '@type': 'TechArticle', author: { '@id': publisher.id },
+      publisher: { '@id': publisher.id }, about: [{ '@id': site.seo.subject.id }, { '@id': site.seo.subject.sections.stock }] }),
+  ]));
+  expect(get('/stock', 'Team').schema['@graph']).toContainEqual(expect.objectContaining({
+    '@type': 'TechArticle', author: { '@type': 'Organization', name: 'Team' },
+  }));
+  expect(get('/fr').meta['og:type']).toBe('website');
+  expect(get('/fr').schema['@graph']).not.toContainEqual(expect.objectContaining({ '@type': 'TechArticle' }));
+});
