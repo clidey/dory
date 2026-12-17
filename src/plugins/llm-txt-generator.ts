@@ -7,7 +7,9 @@ import {
   parseFrontmatter,
   findMdxFilesMap,
   getSiteUrl,
+  getBasePath,
 } from './shared.ts';
+import { publishedLinks } from './published-links.ts';
 
 interface LlmTxtGeneratorOptions {
   docsDir?: string;
@@ -101,6 +103,7 @@ export function generateLlmsIndex(docsDir: string): string {
 export function generateLlmContent(docsDir: string): string {
   const navOrder = getNavigationOrder(docsDir);
   const mdxFilesMap = findMdxFilesMap(docsDir, docsDir);
+  const base = getBasePath(readDoryConfig(docsDir));
   const usedKeys = new Set<string>();
   let aggregatedContent = '';
 
@@ -115,7 +118,7 @@ export function generateLlmContent(docsDir: string): string {
     if (data.description) {
       aggregatedContent += `${data.description}\n\n`;
     }
-    aggregatedContent += cleanMdxContent(content) + '\n\n';
+    aggregatedContent += cleanMdxContent(publishedLinks(content, base)) + '\n\n';
     aggregatedContent += '---\n\n';
   };
 
