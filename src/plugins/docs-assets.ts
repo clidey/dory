@@ -1,5 +1,7 @@
+import { publishedLinks } from './published-links.ts';
+import { getBasePath, readDoryConfig } from './shared.ts';
 import type { Plugin } from 'vite';
-import { cpSync, existsSync, lstatSync, readdirSync } from 'fs';
+import { cpSync, mkdirSync, existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { resolve, extname } from 'path';
 
 /**
@@ -20,6 +22,7 @@ export function docsAssetsPlugin(): Plugin {
         return;
       }
 
+      const base = getBasePath(readDoryConfig(docsDir));
       // Define asset extensions to copy
       const assetExtensions = new Set([
         '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.avif', '.ico',
@@ -67,7 +70,12 @@ export function docsAssetsPlugin(): Plugin {
               const ext = extname(item).toLowerCase();
               // Copy asset files, plus source .mdx files at their route paths
               if (assetExtensions.has(ext) || ext === '.mdx') {
-                cpSync(srcPath, destPath, { force: true });
+                if (ext === '.mdx' && base) {
+                  mkdirSync(destDir, { recursive: true });
+                  writeFileSync(destPath, publishedLinks(readFileSync(srcPath, 'utf8'), base));
+                } else {
+                  cpSync(srcPath, destPath, { force: true });
+                }
                 console.log(`[docs-assets] Copied ${itemRelativePath}`);
               }
             }
