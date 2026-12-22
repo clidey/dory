@@ -7,6 +7,7 @@ export interface DoryConfig {
   navigation?: unknown;
   analytics?: { posthog?: { token?: string; apiHost?: string } };
   embed?: { security?: { allowedOrigins?: string[] } };
+  fonts?: { source?: string; stylesheet?: string; heading?: { source?: string }; mono?: { source?: string } };
   [key: string]: unknown;
 }
 
