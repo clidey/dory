@@ -68,6 +68,25 @@ export function startPreview({ projectRoot = process.cwd(), version }: { project
   }
   const ingestHosts = [...posthogIngestOrigins].join(' ');
   const scriptHosts = [...posthogScriptOrigins].join(' ');
+  // Only allow font origins the site actually configures. The default
+  // @clidey/ux fonts are self-hosted, so no Google Fonts host is allowed
+  // unless dory.json points fonts at one.
+  const fontOrigins = new Set<string>();
+  const addFontOrigin = (url?: string) => {
+    try {
+      const parsed = url ? new URL(url) : null;
+      if (parsed?.protocol === 'https:') fontOrigins.add(parsed.origin);
+    } catch { /* Relative/local font paths need no CSP entry. */ }
+  };
+  addFontOrigin(config?.fonts?.source);
+  addFontOrigin(config?.fonts?.heading?.source);
+  addFontOrigin(config?.fonts?.mono?.source);
+  const fontHosts = [...fontOrigins].join(' ');
+  let stylesheetHost = '';
+  try {
+    const parsed = config?.fonts?.stylesheet ? new URL(config.fonts.stylesheet) : null;
+    if (parsed?.protocol === 'https:') stylesheetHost = parsed.origin;
+  } catch { /* Ignore invalid optional stylesheet hosts. */ }
 
   const maxAttempts = 20;
 
@@ -80,7 +99,7 @@ export function startPreview({ projectRoot = process.cwd(), version }: { project
       res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
       res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
-      res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self' 'unsafe-inline' https://fonts.googleapis.com ${ingestHosts} ${scriptHosts}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https:; connect-src 'self' ${ingestHosts}; frame-ancestors ${frameAncestors}`);
+      res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self' 'unsafe-inline' ${ingestHosts} ${scriptHosts}; style-src 'self' 'unsafe-inline'${stylesheetHost ? ` ${stylesheetHost}` : ''}; font-src 'self' data:${fontHosts ? ` ${fontHosts}` : ''}; img-src 'self' data: https:; media-src 'self' https:; connect-src 'self' ${ingestHosts}; frame-ancestors ${frameAncestors}`);
       res.once('finish', () => analytics.recordRequest(req, res.statusCode));
       if (basePath && req.url) {
         if (req.url === basePath || req.url.startsWith(`${basePath}/`) || req.url.startsWith(`${basePath}?`)) {
