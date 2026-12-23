@@ -1,4 +1,4 @@
-FROM node:26.14.0-alpine3.24
+FROM node:26.15.0-alpine3.24
 
 WORKDIR /app
 RUN npm install -g pnpm@12.13.0

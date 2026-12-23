@@ -5,7 +5,7 @@
 # Run:   docker run -p 8080:8080 dory-docs
 
 # ─── Stage 1: Build ───────────────────────────────────────────────────────────
-FROM node:26.14.0-alpine3.24 AS builder
+FROM node:26.15.0-alpine3.24 AS builder
 
 RUN npm install -g pnpm@12.13.0
 
