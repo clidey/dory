@@ -81,7 +81,7 @@
     "flexsearch": "0.8.212",
     "gray-matter": "4.0.3",
     "katex": "0.19.1",
-    "mermaid": "12.4.1",
+    "mermaid": "13.0.0",
     "motion": "15.0.3",
     "playwright-core": "1.66.0",
     "postcss": "8.5.35",
