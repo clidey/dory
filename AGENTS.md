@@ -59,7 +59,7 @@ node bin/dist/dory.js help     # CLI command list (init, dev, check, build, prev
 - Navigation and routes come from `docs/dory.json`; navigation changes go there.
 - The CLI build (`bin/dory.ts`) stages the user's files into the package's own `docs/` directory with a verified backup and restore, then runs `build:docs`. A user project with its own top-level `docs/` directory is rejected.
 - `src/components/store.ts` is plain exported mutable state, not a store library.
-- Styling is Tailwind v4 through `@tailwindcss/vite` (no config file); theme CSS variables in `src/theme.scss` are set from `dory.json` colors. Check light and dark modes for UI changes.
+- Styling is Tailwind v4 through `@tailwindcss/vite` (no config file); theme CSS variables in `src/theme.css` are set from `dory.json` colors. Check light and dark modes for UI changes.
 - ux triggers: wrap interactive children in `@clidey/ux` triggers **without** `asChild` (ux >= 1.4.0 infers it for `Button`, `Badge`, and intrinsic `button`/`a`/`span`/`div`). Pass `asChild` only for non-ux elements that forward refs. Never slot a fragment, text, array, or conditional; `scripts/check-trigger-children.mjs` (deny list in `scripts/trigger-children.json`) enforces this in `pnpm test`.
 - Supply-chain settings live in `pnpm-workspace.yaml` and `.npmrc`; `scripts/check-supply-chain.mjs` (Stop hook and CI) fails if one is relaxed.
 - Commits use conventional prefixes: `feat(scope):`, `fix(scope):`, `chore(scope):`.

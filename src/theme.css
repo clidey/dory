@@ -1,912 +1,841 @@
 :root {
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-
-    // UX brand.css owns the default palette. Dory keeps this alias for docs UI.
-    --brand-primary: var(--primary);
-    --dory-primary-readable: color-mix(in srgb, var(--primary) 70%, var(--foreground));
-
-    // Font families
-    --font-body: 'Hanken Grotesk', sans-serif;
-    --font-heading: 'Bricolage Grotesque', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
-
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* UX brand.css owns the default palette. Dory keeps this alias for docs UI. */
+  --brand-primary: var(--primary);
+  --dory-primary-readable: color-mix(in srgb, var(--primary) 70%, var(--foreground));
+  /* Font families */
+  --font-body: 'Hanken Grotesk', sans-serif;
+  --font-heading: 'Bricolage Grotesque', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
-:root[data-dory-colors="true"] {
-    --primary: var(--brand-light);
+:root[data-dory-colors=true] {
+  --primary: var(--brand-light);
 }
 
-:root.dark[data-dory-colors="true"] {
-    --primary: var(--brand-dark);
+:root.dark[data-dory-colors=true] {
+  --primary: var(--brand-dark);
 }
 
-// Apply background from CSS variables
+/* Apply background from CSS variables */
 html, body, #app {
-    background-color: var(--background);
-    color: var(--foreground);
-    font-family: var(--font-body);
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
 }
 
-// A brand accent can fail contrast against tinted callout surfaces.
-// Underlining keeps these links recognizable without relying on color.
+/* A brand accent can fail contrast against tinted callout surfaces. */
+/* Underlining keeps these links recognizable without relying on color. */
 .dory-callout a {
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: .2em;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-// === DEFAULT STYLES ===
+/* === DEFAULT STYLES === */
 article hr:first-of-type {
-    display: none;
+  display: none;
 }
 
-// A rule inside a specimen is the example itself, not a page divider.
+/* A rule inside a specimen is the example itself, not a page divider. */
 article .dory-specimen hr:first-of-type {
-    display: block;
+  display: block;
 }
 
 article img {
-    margin-top: 1rem;
-    margin-bottom: 1rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
 }
 
-// === EDITORIAL STYLE (Dory v2) ===
-
+/* === EDITORIAL STYLE (Dory v2) === */
 .font-heading {
-    font-family: var(--font-heading, var(--font-body, inherit));
+  font-family: var(--font-heading, var(--font-body, inherit));
 }
 
 .dory-page-title {
-    font-family: var(--font-heading, var(--font-body, inherit));
-    font-size: clamp(2.5rem, 5vw, 4rem);
-    font-weight: 700;
-    line-height: 1.02;
-    letter-spacing: -0.045em;
-    color: var(--foreground);
+  font-family: var(--font-heading, var(--font-body, inherit));
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  color: var(--foreground);
 }
 
 article {
-    counter-reset: dory-section;
-    font-size: 1rem;
-    line-height: 1.65;
-
-    // Anchor jumps land below the sticky top bar (3.5rem) instead of under it.
-    h1, h2, h3, h4, h5, h6 {
-        scroll-margin-top: 5.5rem;
-    }
-
-    .dory-h1 {
-        font-size: 3rem;
-        font-weight: 700;
-        line-height: 1.05;
-        letter-spacing: -0.035em;
-    }
-
-    .dory-h2 {
-        counter-increment: dory-section;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        font-size: 2.125rem;
-        font-weight: 700;
-        line-height: 1.1;
-        letter-spacing: -0.03em;
-
-        &::before {
-            content: counter(dory-section, decimal-leading-zero);
-            flex-shrink: 0;
-            padding: 0.125rem 0.4375rem;
-            border: 1px solid var(--border);
-            border-radius: 0.375rem;
-            background: var(--muted);
-            font-family: var(--font-mono, monospace);
-            font-size: 0.6875rem;
-            line-height: 1.5;
-            font-weight: 400;
-            letter-spacing: 0;
-            color: var(--muted-foreground);
-        }
-
-        + p {
-            color: var(--muted-foreground);
-        }
-    }
-
-    .dory-h3 {
-        font-size: 1.375rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-    }
-
-    .dory-h4 {
-        font-size: 1.125rem;
-        font-weight: 600;
-        letter-spacing: -0.01em;
-    }
-
-    // Unordered: small brand-colored squares. Ordered: mono two-digit counters.
-    .dory-ul > li::before {
-        content: "";
-        position: absolute;
-        left: 0.5rem;
-        top: 0.7em;
-        width: 0.375rem;
-        height: 0.375rem;
-        border-radius: 0.125rem;
-        background: var(--primary);
-    }
-
-    .dory-ul .dory-ul > li {
-        color: var(--muted-foreground);
-
-        &::before {
-            background: var(--muted-foreground);
-        }
-    }
-
-    .dory-ol {
-        counter-reset: dory-ol;
-
-        > li {
-            counter-increment: dory-ol;
-
-            &::before {
-                content: counter(dory-ol, decimal-leading-zero);
-                position: absolute;
-                left: 0;
-                top: 0.15em;
-                font-family: var(--font-mono, monospace);
-                font-size: 0.6875rem;
-                color: var(--primary);
-            }
-        }
-    }
-
-    // Task lists (GFM) render a checkbox as the first child, so drop the bullet.
-    li:has(> input[type="checkbox"]) {
-        padding-left: 0;
-
-        &::before {
-            display: none;
-        }
-    }
-
-    input[type="checkbox"] {
-        width: 0.9375rem;
-        height: 0.9375rem;
-        margin-right: 0.5rem;
-        vertical-align: -0.2em;
-        accent-color: var(--primary);
-    }
-
-    blockquote {
-        margin: 1.5rem 0;
-        padding-left: 1rem;
-        border-left: 2px solid var(--primary);
-        font-size: 0.9375rem;
-    }
-
-    kbd {
-        padding: 0.0625rem 0.375rem;
-        border: 1px solid var(--border);
-        border-bottom-width: 2px;
-        border-radius: 0.375rem;
-        background: var(--card);
-        font-family: var(--font-mono, monospace);
-        font-size: 0.8125em;
-    }
-
-    mark {
-        padding: 0.0625rem 0.3rem;
-        border-radius: 0.25rem;
-        background: var(--highlight);
-        color: var(--highlight-foreground);
-    }
+  counter-reset: dory-section;
+  font-size: 1rem;
+  line-height: 1.65;
+  /* Anchor jumps land below the sticky top bar (3.5rem) instead of under it. */
+}
+article h1, article h2, article h3, article h4, article h5, article h6 {
+  scroll-margin-top: 5.5rem;
+}
+article .dory-h1 {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+article .dory-h2 {
+  counter-increment: dory-section;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+article .dory-h2::before {
+  content: counter(dory-section, decimal-leading-zero);
+  flex-shrink: 0;
+  padding: 0.125rem 0.4375rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted-foreground);
+}
+article .dory-h2 + p {
+  color: var(--muted-foreground);
+}
+article .dory-h3 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+article .dory-h4 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+article {
+  /* Unordered: small brand-colored squares. Ordered: mono two-digit counters. */
+}
+article .dory-ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  top: 0.7em;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 0.125rem;
+  background: var(--primary);
+}
+article .dory-ul .dory-ul > li {
+  color: var(--muted-foreground);
+}
+article .dory-ul .dory-ul > li::before {
+  background: var(--muted-foreground);
+}
+article .dory-ol {
+  counter-reset: dory-ol;
+}
+article .dory-ol > li {
+  counter-increment: dory-ol;
+}
+article .dory-ol > li::before {
+  content: counter(dory-ol, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6875rem;
+  color: var(--primary);
+}
+article {
+  /* Task lists (GFM) render a checkbox as the first child, so drop the bullet. */
+}
+article li:has(> input[type=checkbox]) {
+  padding-left: 0;
+}
+article li:has(> input[type=checkbox])::before {
+  display: none;
+}
+article input[type=checkbox] {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  margin-right: 0.5rem;
+  vertical-align: -0.2em;
+  accent-color: var(--primary);
+}
+article blockquote {
+  margin: 1.5rem 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--primary);
+  font-size: 0.9375rem;
+}
+article kbd {
+  padding: 0.0625rem 0.375rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 0.375rem;
+  background: var(--card);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8125em;
+}
+article mark {
+  padding: 0.0625rem 0.3rem;
+  border-radius: 0.25rem;
+  background: var(--highlight);
+  color: var(--highlight-foreground);
 }
 
-// === CODE LINES ===
-// Lines bleed to the frame edges (CodeBody padding is 1rem left / 3rem right)
-// so highlighted and diff rows read as full-width bands.
-.dory-code {
-    .dory-line {
-        display: block;
-        margin: 0 -3rem 0 -1rem;
-        padding: 0 3rem 0 calc(1rem - 2px);
-        border-left: 2px solid transparent;
-    }
-
-    .dory-line-highlight {
-        background: var(--accent);
-        border-left-color: var(--primary);
-    }
-
-    .dory-line-add {
-        background: var(--success-muted);
-        border-left-color: var(--success);
-    }
-
-    .dory-line-del {
-        background: color-mix(in oklch, var(--destructive) 10%, transparent);
-        border-left-color: var(--destructive);
-    }
-
-    .dory-line-number {
-        display: inline-block;
-        width: 1.25rem;
-        margin-right: 1rem;
-        color: var(--muted-foreground);
-        user-select: none;
-    }
-
-    .dory-line-marker {
-        display: inline-block;
-        width: 2rem;
-        user-select: none;
-    }
-
-    .dory-line-add .dory-line-marker {
-        color: var(--success);
-    }
-
-    .dory-line-del .dory-line-marker {
-        color: var(--destructive);
-    }
+/* === CODE LINES === */
+/* Lines bleed to the frame edges (CodeBody padding is 1rem left / 3rem right) */
+/* so highlighted and diff rows read as full-width bands. */
+.dory-code .dory-line {
+  display: block;
+  margin: 0 -3rem 0 -1rem;
+  padding: 0 3rem 0 calc(1rem - 2px);
+  border-left: 2px solid transparent;
+}
+.dory-code .dory-line-highlight {
+  background: var(--accent);
+  border-left-color: var(--primary);
+}
+.dory-code .dory-line-add {
+  background: var(--success-muted);
+  border-left-color: var(--success);
+}
+.dory-code .dory-line-del {
+  background: color-mix(in oklch, var(--destructive) 10%, transparent);
+  border-left-color: var(--destructive);
+}
+.dory-code .dory-line-number {
+  display: inline-block;
+  width: 1.25rem;
+  margin-right: 1rem;
+  color: var(--muted-foreground);
+  user-select: none;
+}
+.dory-code .dory-line-marker {
+  display: inline-block;
+  width: 2rem;
+  user-select: none;
+}
+.dory-code .dory-line-add .dory-line-marker {
+  color: var(--success);
+}
+.dory-code .dory-line-del .dory-line-marker {
+  color: var(--destructive);
 }
 
-// === PDF DETAILS ===
+/* === PDF DETAILS === */
 .dory-lead {
-    max-width: 40rem;
-    margin-top: 1.5rem;
-    font-size: 1.1875rem;
-    line-height: 1.55;
-    color: var(--foreground);
+  max-width: 40rem;
+  margin-top: 1.5rem;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  color: var(--foreground);
 }
 
 article .dory-h2 .dory-anchor {
-    margin-left: auto;
-    font-family: var(--font-mono, monospace);
-    font-size: 0.8125rem;
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--muted-foreground);
-    text-decoration: none;
-
-    &:hover {
-        color: var(--primary);
-    }
+  margin-left: auto;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+article .dory-h2 .dory-anchor:hover {
+  color: var(--primary);
 }
 
-// Optional numbering for CardGroup and AccordionGroup (numbered prop)
+/* Optional numbering for CardGroup and AccordionGroup (numbered prop) */
 .dory-cards-numbered {
-    counter-reset: dory-card;
-
-    .dory-card {
-        counter-increment: dory-card;
-
-        &::before {
-            content: counter(dory-card, decimal-leading-zero);
-            display: block;
-            margin-bottom: 1.25rem;
-            font-family: var(--font-mono, monospace);
-            font-size: 0.75rem;
-            color: var(--primary);
-        }
-    }
+  counter-reset: dory-card;
+}
+.dory-cards-numbered .dory-card {
+  counter-increment: dory-card;
+}
+.dory-cards-numbered .dory-card::before {
+  content: counter(dory-card, decimal-leading-zero);
+  display: block;
+  margin-bottom: 1.25rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  color: var(--primary);
 }
 
 .dory-accordion-numbered {
-    counter-reset: dory-accordion;
-
-    [data-slot="accordion-item"] {
-        counter-increment: dory-accordion;
-    }
-
-    [data-slot="accordion-trigger"] > div::before {
-        content: counter(dory-accordion, decimal-leading-zero);
-        margin-right: 0.25rem;
-        font-family: var(--font-mono, monospace);
-        font-size: 0.6875rem;
-        color: var(--primary);
-    }
+  counter-reset: dory-accordion;
+}
+.dory-accordion-numbered [data-slot=accordion-item] {
+  counter-increment: dory-accordion;
+}
+.dory-accordion-numbered [data-slot=accordion-trigger] > div::before {
+  content: counter(dory-accordion, decimal-leading-zero);
+  margin-right: 0.25rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6875rem;
+  color: var(--primary);
 }
 
 .dory-latex-inline .katex {
-    font-size: 1.05em;
+  font-size: 1.05em;
 }
 
-// === CHROME: dark top bar and sidebar (fixed ink in both themes) ===
+/* === CHROME: dark top bar and sidebar (fixed ink in both themes) === */
 .dory-mono-label {
-    font-family: var(--font-mono, monospace);
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .dory-docs-pill {
-    padding: 1px 6px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 5px;
-    font-family: var(--font-mono, monospace);
-    font-size: 9px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.6);
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 5px;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
 }
 
 .dory-topbar-tab {
-    display: flex;
-    align-items: center;
-    padding: 0 0.875rem;
-    border-bottom: 2px solid transparent;
-    font-size: 13px;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.7);
-    transition: color 120ms ease;
-
-    &:hover {
-        color: #fff;
-    }
-
-    &.active {
-        color: #fff;
-        border-bottom-color: var(--sidebar-primary);
-    }
+  display: flex;
+  align-items: center;
+  padding: 0 0.875rem;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  transition: color 120ms ease;
+}
+.dory-topbar-tab:hover {
+  color: #fff;
+}
+.dory-topbar-tab.active {
+  color: #fff;
+  border-bottom-color: var(--sidebar-primary);
 }
 
-.dory-topbar-search {
-    [data-slot="search-input-wrapper"] {
-        width: 20rem;
-        height: 2.25rem;
-        padding-right: 2.75rem;
-        border-color: transparent;
-        border-radius: 0.5rem;
-        background: rgba(255, 255, 255, 0.08);
-        color: #fff;
-        box-shadow: none;
-
-        svg {
-            color: rgba(255, 255, 255, 0.6);
-        }
-    }
-
-    [data-slot="search-input"] {
-        color: #fff;
-
-        &::placeholder {
-            color: rgba(255, 255, 255, 0.55);
-        }
-    }
+.dory-topbar-search [data-slot=search-input-wrapper] {
+  width: 20rem;
+  height: 2.25rem;
+  padding-right: 2.75rem;
+  border-color: transparent;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  box-shadow: none;
+}
+.dory-topbar-search [data-slot=search-input-wrapper] svg {
+  color: rgba(255, 255, 255, 0.6);
+}
+.dory-topbar-search [data-slot=search-input] {
+  color: #fff;
+}
+.dory-topbar-search [data-slot=search-input]::placeholder {
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .dory-kbd {
-    position: absolute;
-    top: 50%;
-    right: 0.625rem;
-    transform: translateY(-50%);
-    padding: 1px 5px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.1);
-    font-family: var(--font-mono, monospace);
-    font-size: 10px;
-    color: rgba(255, 255, 255, 0.7);
-    pointer-events: none;
+  position: absolute;
+  top: 50%;
+  right: 0.625rem;
+  transform: translateY(-50%);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.7);
+  pointer-events: none;
 }
 
 .dory-mode button {
-    border-radius: 9999px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(255, 255, 255, 0.06);
-    color: #fff;
-
-    &:hover {
-        background: rgba(255, 255, 255, 0.12);
-    }
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+.dory-mode button:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .dory-sidebar-link {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 0.625rem;
-    border-radius: 0.5rem;
-    color: rgba(255, 255, 255, 0.72);
-    transition: color 120ms ease, background-color 120ms ease;
-
-    &:hover {
-        color: #fff;
-        background: rgba(255, 255, 255, 0.05);
-    }
-
-    &.active {
-        color: #fff;
-        background: var(--sidebar-accent);
-
-        &::before {
-            content: "";
-            position: absolute;
-            left: -0.75rem;
-            top: 0.45rem;
-            bottom: 0.45rem;
-            width: 2px;
-            border-radius: 2px;
-            background: var(--sidebar-primary);
-        }
-    }
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.625rem;
+  border-radius: 0.5rem;
+  color: rgba(255, 255, 255, 0.72);
+  transition: color 120ms ease, background-color 120ms ease;
+}
+.dory-sidebar-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+}
+.dory-sidebar-link.active {
+  color: #fff;
+  background: var(--sidebar-accent);
+}
+.dory-sidebar-link.active::before {
+  content: "";
+  position: absolute;
+  left: -0.75rem;
+  top: 0.45rem;
+  bottom: 0.45rem;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--sidebar-primary);
 }
 
 .dory-method {
-    flex-shrink: 0;
-    width: 2.25rem;
-    font-family: var(--font-mono, monospace);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+  flex-shrink: 0;
+  width: 2.25rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .dory-badge {
-    margin-left: auto;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: var(--highlight);
-    font-family: var(--font-mono, monospace);
-    font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--highlight-foreground);
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--highlight);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--highlight-foreground);
 }
 
 .dory-sidebar-footer {
-    transition: opacity 120ms ease;
-
-    .dory-mono-label {
-        transition: color 120ms ease;
-    }
-
-    &:hover .dory-mono-label {
-        color: #fff;
-    }
+  transition: opacity 120ms ease;
+}
+.dory-sidebar-footer .dory-mono-label {
+  transition: color 120ms ease;
+}
+.dory-sidebar-footer:hover .dory-mono-label {
+  color: #fff;
 }
 
-// === PAGE CHROME: breadcrumb, page actions, feedback, pager, footer, TOC ===
+/* === PAGE CHROME: breadcrumb, page actions, feedback, pager, footer, TOC === */
 .dory-breadcrumb {
-    font-family: var(--font-mono, monospace);
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-
-    [aria-current="page"] > span:last-child {
-        color: var(--foreground);
-        font-weight: 600;
-    }
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.dory-breadcrumb [aria-current=page] > span:last-child {
+  color: var(--foreground);
+  font-weight: 600;
 }
 
 .dory-page-actions {
-    display: flex;
-    flex-shrink: 0;
-    border: 1px solid var(--border);
-    border-radius: 0.625rem;
-    background: var(--card);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-
-    > button,
-    .dory-page-actions-ai {
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-        padding: 0.4rem 0.75rem;
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--foreground);
-        transition: background-color 120ms ease;
-
-        &:hover {
-            background: var(--accent);
-        }
-    }
-
-    > button {
-        border-radius: 0.5625rem 0 0 0.5625rem;
-    }
-
-    .dory-page-actions-ai {
-        border-left: 1px solid var(--border);
-        border-radius: 0 0.5625rem 0.5625rem 0;
-    }
+  display: flex;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.dory-page-actions > button,
+.dory-page-actions .dory-page-actions-ai {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--foreground);
+  transition: background-color 120ms ease;
+}
+.dory-page-actions > button:hover,
+.dory-page-actions .dory-page-actions-ai:hover {
+  background: var(--accent);
+}
+.dory-page-actions > button {
+  border-radius: 0.5625rem 0 0 0.5625rem;
+}
+.dory-page-actions .dory-page-actions-ai {
+  border-left: 1px solid var(--border);
+  border-radius: 0 0.5625rem 0.5625rem 0;
 }
 
 .dory-feedback button {
-    padding: 0.3rem 0.9rem;
-    border: 1px solid var(--border);
-    border-radius: 9999px;
-    background: var(--card);
-    font-size: 13px;
-    font-weight: 500;
-    transition: border-color 120ms ease;
-
-    &:hover {
-        border-color: var(--primary);
-    }
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color 120ms ease;
+}
+.dory-feedback button:hover {
+  border-color: var(--primary);
 }
 
 .dory-pager-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    padding: 1.25rem 1.5rem;
-    border: 1px solid var(--border);
-    border-radius: 0.875rem;
-    background: var(--card);
-    transition: border-color 120ms ease;
-
-    &:hover {
-        border-color: var(--primary);
-    }
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--card);
+  transition: border-color 120ms ease;
+}
+.dory-pager-card:hover {
+  border-color: var(--primary);
 }
 
 .dory-pager-label {
-    font-family: var(--font-mono, monospace);
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
 
 .dory-pager-title {
-    font-family: var(--font-heading, var(--font-body, inherit));
-    font-size: 1.1875rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    color: var(--foreground);
+  font-family: var(--font-heading, var(--font-body, inherit));
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
 }
 
 .dory-page-footer {
-    font-family: var(--font-mono, monospace);
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-
-    a:hover {
-        color: var(--foreground);
-    }
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.dory-page-footer a:hover {
+  color: var(--foreground);
 }
 
 .dory-toc-label {
-    font-family: var(--font-mono, monospace);
-    font-size: 10px;
-    font-weight: 400;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
 
 .dory-toc-track {
-    height: 2px;
-    border-radius: 2px;
-    background: var(--border);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border);
 }
 
 .dory-toc-fill {
-    height: 100%;
-    border-radius: 2px;
-    background: var(--primary);
-    transition: width 80ms linear;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--primary);
+  transition: width 80ms linear;
 }
 
 .dory-toc-list {
-    border-left: 1px solid var(--border);
+  border-left: 1px solid var(--border);
 }
 
 .dory-toc-link {
-    position: relative;
-    display: flex;
-    gap: 0.625rem;
-    padding: 0.3rem 0 0.3rem 0.75rem;
-    font-size: 13px;
-    line-height: 1.4;
-    color: var(--muted-foreground);
-    transition: color 120ms ease;
-
-    &:hover {
-        color: var(--foreground);
-    }
-
-    &.active {
-        color: var(--foreground);
-        font-weight: 600;
-
-        &::before {
-            content: "";
-            position: absolute;
-            left: -1px;
-            top: 0.25rem;
-            bottom: 0.25rem;
-            width: 2px;
-            border-radius: 2px;
-            background: var(--primary);
-        }
-    }
-
-    &.dory-toc-sub {
-        padding-left: 2.6rem;
-        font-size: 12px;
-    }
+  position: relative;
+  display: flex;
+  gap: 0.625rem;
+  padding: 0.3rem 0 0.3rem 0.75rem;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+  transition: color 120ms ease;
+}
+.dory-toc-link:hover {
+  color: var(--foreground);
+}
+.dory-toc-link.active {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.dory-toc-link.active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--primary);
+}
+.dory-toc-link.dory-toc-sub {
+  padding-left: 2.6rem;
+  font-size: 12px;
 }
 
 .dory-toc-number {
-    flex-shrink: 0;
-    padding-top: 0.1rem;
-    font-family: var(--font-mono, monospace);
-    font-size: 10px;
-    font-weight: 400;
-    color: var(--muted-foreground);
+  flex-shrink: 0;
+  padding-top: 0.1rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted-foreground);
 }
 
 .dory-toc-actions a {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 12.5px;
-    color: var(--muted-foreground);
-    transition: color 120ms ease;
-
-    &:hover {
-        color: var(--foreground);
-    }
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  transition: color 120ms ease;
+}
+.dory-toc-actions a:hover {
+  color: var(--foreground);
 }
 
-// Soft glow in the top-right of the content panel.
+/* Soft glow in the top-right of the content panel. */
 :root {
-    --dory-glow: rgba(244, 214, 160, 0.4);
+  --dory-glow: rgba(244, 214, 160, 0.4);
 }
 
 :root.dark {
-    --dory-glow: rgba(148, 163, 184, 0.13);
+  --dory-glow: rgba(148, 163, 184, 0.13);
 }
 
 .dory-main {
-    background-image: radial-gradient(60rem 38rem at 78% -4rem, var(--dory-glow), transparent 70%);
-    background-repeat: no-repeat;
+  background-image: radial-gradient(60rem 38rem at 78% -4rem, var(--dory-glow), transparent 70%);
+  background-repeat: no-repeat;
 }
 
-// === TRY IT PANEL ===
+/* === TRY IT PANEL === */
 .dory-tryit-label {
-    font-family: var(--font-mono, monospace);
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
 
 .dory-tryit-input {
-    display: block;
-    width: 100%;
-    height: 2.5rem;
-    padding: 0 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: 0.5rem;
-    background: var(--card);
-    font-family: var(--font-mono, monospace);
-    font-size: 13.5px;
-    color: var(--foreground);
-    outline: none;
-    transition: border-color 120ms ease;
-
-    &:focus {
-        border-color: var(--primary);
-    }
-
-    &.font-sans {
-        font-family: var(--font-body, inherit);
-    }
+  display: block;
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--card);
+  font-family: var(--font-mono, monospace);
+  font-size: 13.5px;
+  color: var(--foreground);
+  outline: none;
+  transition: border-color 120ms ease;
+}
+.dory-tryit-input:focus {
+  border-color: var(--primary);
+}
+.dory-tryit-input.font-sans {
+  font-family: var(--font-body, inherit);
 }
 
 .dory-tryit-response {
-    border: 1px solid var(--border);
-    border-radius: 0.625rem;
-    background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--card);
 }
 
 .dory-tryit-cancel,
 .dory-tryit-send {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    height: 2.5rem;
-    border-radius: 0.5rem;
-    font-size: 14px;
-    font-weight: 500;
-    transition: background-color 120ms ease, border-color 120ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
 
 .dory-tryit-cancel {
-    padding: 0 1rem;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--foreground);
-
-    &:hover {
-        border-color: var(--muted-foreground);
-    }
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+}
+.dory-tryit-cancel:hover {
+  border-color: var(--muted-foreground);
 }
 
 .dory-tryit-send {
-    flex: 1;
-    background: var(--primary);
-    color: #fff;
-
-    &:hover {
-        background: color-mix(in oklch, var(--primary) 88%, black);
-    }
-
-    &:disabled {
-        opacity: 0.7;
-    }
+  flex: 1;
+  background: var(--primary);
+  color: #fff;
+}
+.dory-tryit-send:hover {
+  background: color-mix(in oklch, var(--primary) 88%, black);
+}
+.dory-tryit-send:disabled {
+  opacity: 0.7;
 }
 
-// === SEARCH DIALOG ===
+/* === SEARCH DIALOG === */
 .dory-search-panel {
-    border: 1px solid var(--border);
-    border-radius: 1.25rem;
-    background: var(--card);
-    box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.35);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--card);
+  box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.35);
 }
 
 .dory-search-ask-button {
-    flex-shrink: 0;
-    border-radius: 0.625rem;
-    padding: 0.5rem 0.875rem;
-    background: color-mix(in oklch, var(--brand-primary) 22%, var(--card));
-    color: var(--foreground);
-    font-size: 0.875rem;
-    font-weight: 600;
-    white-space: nowrap;
-
-    &:hover,
-    &:focus-visible {
-        background: color-mix(in oklch, var(--brand-primary) 34%, var(--card));
-    }
+  flex-shrink: 0;
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.875rem;
+  background: color-mix(in oklch, var(--brand-primary) 22%, var(--card));
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dory-search-ask-button:hover, .dory-search-ask-button:focus-visible {
+  background: color-mix(in oklch, var(--brand-primary) 34%, var(--card));
 }
 
 .dory-search-active {
-    flex-shrink: 0;
-    border-radius: 0.625rem;
-    padding: 0.5rem 0.875rem;
-    background: color-mix(in oklch, var(--brand-primary) 22%, var(--card));
-    color: var(--foreground);
-    font-size: 0.875rem;
-    font-weight: 600;
+  flex-shrink: 0;
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.875rem;
+  background: color-mix(in oklch, var(--brand-primary) 22%, var(--card));
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .dory-search-tabs {
-    background: var(--card);
+  background: var(--card);
 }
 
 .dory-search-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.625rem 1.25rem;
-    border-top: 1px solid var(--border);
-    padding: 0.75rem 1.5rem;
-    color: var(--muted-foreground);
-    font-size: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1.25rem;
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 1.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
 }
 
 .dory-search-footer span:last-child {
-    margin-left: auto;
+  margin-left: auto;
 }
 
 .dory-search-chat {
-    background: var(--card);
+  background: var(--card);
 }
 
 .dory-chat-answer {
-    max-width: 50rem;
+  max-width: 50rem;
 }
 
 .dory-chat-composer {
-    background: var(--card);
+  background: var(--card);
 }
 
 @media (max-width: 640px) {
-    .dory-search-active {
-        display: none;
-    }
-
-    .dory-search-panel {
-        border-radius: 1rem;
-    }
-
-    .dory-search-footer {
-        gap: 0.5rem;
-        padding: 0.625rem 1rem;
-    }
-
-    .dory-search-footer span:last-child {
-        margin-left: 0;
-    }
+  .dory-search-active {
+    display: none;
+  }
+  .dory-search-panel {
+    border-radius: 1rem;
+  }
+  .dory-search-footer {
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+  }
+  .dory-search-footer span:last-child {
+    margin-left: 0;
+  }
 }
-
 .dory-search-input {
-    font-size: 1.25rem;
-    color: var(--foreground);
-
-    &::-webkit-search-cancel-button {
-        display: none;
-    }
-
-    &::placeholder {
-        color: var(--muted-foreground);
-        opacity: 0.8;
-    }
+  font-size: 1.25rem;
+  color: var(--foreground);
+}
+.dory-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+.dory-search-input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.8;
 }
 
 .dory-search-esc {
-    padding: 2px 8px;
-    border: 1px solid var(--border);
-    border-radius: 0.375rem;
-    font-family: var(--font-mono, monospace);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
 
-.dory-search-result[aria-selected="true"] {
-    background: var(--muted);
+.dory-search-result[aria-selected=true] {
+  background: var(--muted);
 }
 
 .dory-search-highlight {
-    background: transparent;
-    color: inherit;
-    font-weight: inherit;
-    text-decoration: underline;
-    text-decoration-color: var(--primary);
-    text-underline-offset: 0.18em;
+  background: transparent;
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--primary);
+  text-underline-offset: 0.18em;
 }
 
 .dory-search-ask-result {
-    margin: 0 0.75rem;
-    border-radius: 0.75rem;
-    background: var(--accent);
+  margin: 0 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--accent);
 }
 
-.dory-search-ask-result[aria-selected="true"] {
-    background: color-mix(in oklch, var(--primary) 20%, var(--card));
+.dory-search-ask-result[aria-selected=true] {
+  background: color-mix(in oklch, var(--primary) 20%, var(--card));
 }
 
 .dory-search-key {
-    border: 1px solid var(--border);
-    border-radius: 0.375rem;
-    padding: 0.2rem 0.4rem;
-    font-family: var(--font-mono, monospace);
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  padding: 0.2rem 0.4rem;
+  font-family: var(--font-mono, monospace);
 }
 
 .dory-search-eyebrow {
-    font-family: var(--font-mono, monospace);
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
 
 .dory-search-title {
-    margin-top: 0.125rem;
-    font-size: 1.0625rem;
-    font-weight: 600;
-    color: var(--foreground);
+  margin-top: 0.125rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--foreground);
 }
 
-// Token colors must also pass against highlighted, added and deleted code lines.
+/* Token colors must also pass against highlighted, added and deleted code lines. */
 .dory-code {
-    --syntax-keyword: var(--dory-primary-readable);
-    --syntax-string: color-mix(in srgb, var(--brand-readable) 75%, var(--foreground));
+  --syntax-keyword: var(--dory-primary-readable);
+  --syntax-string: color-mix(in srgb, var(--brand-readable) 75%, var(--foreground));
 }

@@ -25,7 +25,7 @@ import '@clidey/ux/styles.css';
 import '@clidey/ux/brand.css';
 import '@clidey/ux/theme-fonts.css';
 import './app.css';
-import './theme.scss';
+import './theme.css';
 import 'virtual:dory-styles';
 import { ChatAssistant, useChatAssistant } from './components/chat-assistant';
 import { ChatAnswer } from './components/chat-answer';
