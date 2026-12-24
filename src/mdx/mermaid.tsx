@@ -135,8 +135,9 @@ export function MermaidRenderer({ content, untrusted = false }: { content: strin
                     theme: 'base',
                     look: 'classic',
                     themeVariables: paletteThemeVariables(),
+                    // Mermaid 13 draws labels as SVG text unless the html-labels plugin is
+                    // registered; this component never registers it.
                     flowchart: {
-                        htmlLabels: false,
                         nodeSpacing: 50,
                         rankSpacing: 80,
                         padding: 20,
