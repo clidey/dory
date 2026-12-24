@@ -94,7 +94,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Scan generated site for secrets
-        run: '"$RUNNER_TEMP/dory-secret-scan/gitleaks" dir dist --redact --no-banner'
+        run: '"$RUNNER_TEMP/dory-secret-scan/gitleaks" dir dist --redact --no-banner --config .gitleaks.toml'
       - run: node bin/dist/dory.js check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'pull_request'
