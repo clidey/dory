@@ -135,8 +135,10 @@ export function MermaidRenderer({ content, untrusted = false }: { content: strin
                     theme: 'base',
                     look: 'classic',
                     themeVariables: paletteThemeVariables(),
+                    // Mermaid 13 draws labels as SVG text unless the html-labels plugin is
+                    // registered; this component never registers it and refuses any
+                    // rendered <foreignObject> below.
                     flowchart: {
-                        htmlLabels: false,
                         nodeSpacing: 50,
                         rankSpacing: 80,
                         padding: 20,
@@ -169,6 +171,10 @@ export function MermaidRenderer({ content, untrusted = false }: { content: strin
                 }
               
                 const { svg } = await mermaid.render(diagramId, processedContent);
+                // HTML labels arrive as <foreignObject>; only SVG text labels are shown.
+                if (/<foreignObject/i.test(svg)) {
+                    throw new Error('This diagram contains unsupported HTML labels.')
+                }
 
                 if (mounted && mermaidRef.current) {
                     mermaidRef.current.innerHTML = svg
