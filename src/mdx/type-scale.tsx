@@ -1,4 +1,4 @@
-// Mirrors the heading scale in theme.scss (.dory-h1 to .dory-h4). Keep both in sync.
+// Mirrors the heading scale in theme.css (.dory-h1 to .dory-h4). Keep both in sync.
 const scale = [
   { level: 'H1', size: 48, tracking: -0.035, weight: 700 },
   { level: 'H2', size: 34, tracking: -0.03, weight: 700 },

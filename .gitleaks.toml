@@ -1,0 +1,16 @@
+# Used by the docs workflow's scan of the built site (dist/). Keeps gitleaks'
+# default rules and allows one false positive: minified bundles (mermaid 13)
+# contain code such as `this.lexed.tokens,n=this.c.pos-1`, which the
+# generic-api-key rule reads as a key named "tokens" with the value
+# `n=this.c.pos-1`. Only that rule, only in .js files, only when the "secret"
+# is an assignment from `this.`.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Minified JavaScript assignments read as generic API keys"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^[A-Za-z_$][A-Za-z0-9_$]*=this\.[A-Za-z0-9_$.]+(?:[-+]\d+|=new)?$''']
+paths = ['''\.js$''']

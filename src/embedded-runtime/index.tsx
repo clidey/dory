@@ -46,7 +46,7 @@ import { applyEmbeddedStylesheets, validateEmbeddedStylesheets, type EmbeddedSty
 import '@clidey/ux/styles.css';
 import '@clidey/ux/brand.css';
 import '../app.css';
-import '../theme.scss';
+import '../theme.css';
 
 type DocFile = { path: string; content: string };
 type DocManifestEntry = { path: string; title?: string };

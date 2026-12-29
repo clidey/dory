@@ -1,5 +1,5 @@
 import './app.css'
-import './theme.scss'
+import './theme.css'
 import Routes from './components/routes'
 
 export function App() {
