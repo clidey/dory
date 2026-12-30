@@ -7,6 +7,12 @@ description: 'Configure the sidebar navigation using tabs, groups, and pages in 
 
 The `navigation` object in `dory.json` defines the sidebar structure. Navigation is organized into three levels: **tabs**, **groups**, and **pages**.
 
+## Dashboard homepage
+
+Create `index.mdx` at the root of your content directory and leave `index` out of `navigation`. Dory renders the homepage in a wide layout with no sidebar or table of contents. Use [Card groups](../components/cards) to link to your handbooks or other sites. Pages listed in navigation still use the documentation layout.
+
+For a standalone dashboard, use `"navigation": { "tabs": [] }`. To show the sidebar on the homepage, list `index` in a navigation group. Each locale or version can use its own `index.mdx`. When `i18n.locales` lists multiple languages, the dashboard footer includes a language picker.
+
 ## Structure
 
 ```json

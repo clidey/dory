@@ -81,7 +81,7 @@ export function buildPageMetadata(config: Partial<DoryConfig>, page: SeoPage, pa
     ...(generated ? { 'og:image:type': 'image/png', 'og:image:width': '1200', 'og:image:height': '630' } : {}),
   };
   const alternates: PageMetadata['alternates'] = [];
-  if (base && config.i18n) {
+  if (base && config.i18n && !isNoindex(robots)) {
     for (const locale of config.i18n.locales) {
       const path = scopedPath(config as DoryConfig, page.path, locale.code, scope.version);
       if (!pages.some(entry => entry.path === path && !isNoindex(entry.robots))) continue;

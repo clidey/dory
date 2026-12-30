@@ -68,9 +68,9 @@ function routeFor(file: string, contentRoot: string): string {
   return path === 'index' ? '/' : `/${path.replace(/\/index$/, '')}`;
 }
 
-function navigationPages(config: Record<string, unknown>, issue: (level: CheckIssue['level'], file: string, message: string) => void): string[] {
+function navigationPages(config: Record<string, unknown>, hasHome: boolean, issue: (level: CheckIssue['level'], file: string, message: string) => void): string[] {
   const navigation = config.navigation as Record<string, unknown> | undefined;
-  if (!Array.isArray(navigation?.tabs) || navigation.tabs.length === 0) {
+  if (!Array.isArray(navigation?.tabs) || (!hasHome && navigation.tabs.length === 0)) {
     issue('error', 'dory.json', 'navigation.tabs must be a non-empty array');
     return [];
   }
@@ -99,6 +99,11 @@ function navigationPages(config: Record<string, unknown>, issue: (level: CheckIs
     }
   }
   return pages;
+}
+
+function navigationRoute(entry: string, prefix = ''): string {
+  const page = entry.replace(/^\/+|\/+$/g, '').replace(/\.mdx$/, '').toLowerCase();
+  return page === 'index' ? prefix || '/' : `${prefix}/${page}`;
 }
 
 /** Validate a Dory project without writing files or making network requests. */
@@ -147,10 +152,10 @@ export function checkProject(projectRoot: string): CheckResult {
     }
   }
 
-  const nav = navigationPages(config, issue);
+  const nav = navigationPages(config, pages.has('/'), issue);
   const navSet = new Set<string>();
   for (const entry of nav) {
-    const route = `/${entry.replace(/^\/+|\/+$/g, '').replace(/\.mdx$/, '').toLowerCase()}`;
+    const route = navigationRoute(entry);
     if (!pages.has(route)) issue('error', filePath(root, configPath), `Navigation page does not exist: ${entry}`);
     if (navSet.has(route)) issue('warning', filePath(root, configPath), `Duplicate navigation page: ${entry}`);
     navSet.add(route);
@@ -159,9 +164,9 @@ export function checkProject(projectRoot: string): CheckResult {
   const variantIds = new Set<string>();
   const checkVariant = (prefix: string, navigation: unknown, label: string) => {
     if (!navigation) return;
-    const entries = navigationPages({ navigation }, issue);
+    const entries = navigationPages({ navigation }, pages.has(`/${prefix}`), issue);
     for (const entry of entries) {
-      const route = `/${prefix}/${entry.replace(/^\/+|\/+$/g, '').replace(/\.mdx$/, '').toLowerCase()}`;
+      const route = navigationRoute(entry, `/${prefix}`);
       if (!pages.has(route)) issue('error', filePath(root, configPath), `${label} navigation page does not exist: ${entry}`);
     }
   };

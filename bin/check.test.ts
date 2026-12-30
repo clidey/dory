@@ -26,6 +26,18 @@ describe('checkProject', () => {
     expect(checkProject(root).errors).toBe(0);
   });
 
+  it('allows empty navigation only when the site has a homepage', () => {
+    const { root, content } = project('docs');
+    writeFileSync(join(root, 'dory.json'), JSON.stringify({ name: 'Example', navigation: { tabs: [] } }));
+    expect(checkProject(root).issues.map(issue => issue.message)).toContain('navigation.tabs must be a non-empty array');
+
+    writeFileSync(join(content, 'index.mdx'), '---\ntitle: Dashboard\ndescription: Choose a guide\n---\n[Intro](/intro)\n');
+    expect(checkProject(root).errors).toBe(0);
+
+    writeFileSync(join(root, 'dory.json'), JSON.stringify({ name: 'Example', navigation: { tabs: [{ groups: [{ pages: ['index', 'intro'] }] }] } }));
+    expect(checkProject(root).errors).toBe(0);
+  });
+
   it('reports navigation, frontmatter, broken route, and missing anchor', () => {
     const { root, content } = project();
     writeFileSync(join(root, 'dory.json'), JSON.stringify({ name: 'Example', navigation: { tabs: [{ groups: [{ pages: ['intro', 'gone'] }] }] } }));

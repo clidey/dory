@@ -60,7 +60,7 @@ export function getNavigationForPath(pathname: string): Navigation[] {
       title: group.group,
       pages: group.pages.map(entry => {
         const page = typeof entry === 'string' ? entry : entry.page;
-        const path = `${scope.prefix}/${page}`;
+        const path = page === 'index' ? scope.prefix || '/' : `${scope.prefix}/${page}`;
         return {
           title: page.charAt(0).toUpperCase() + page.slice(1).replace(/-/g, ' '),
           href: path,
@@ -69,6 +69,17 @@ export function getNavigationForPath(pathname: string): Navigation[] {
       }).filter(page => !scope.prefix || Boolean(ALL_PAGES[page.href]))
     }))
   })).filter(tab => tab.groups.some(group => group.pages.length > 0));
+}
+
+export function getDashboardPath(pathname: string): string | undefined {
+  const { prefix, navigation } = contentScope(config, pathname);
+  const home = prefix || '/';
+  if (!ALL_PAGES[home]) return undefined;
+
+  const homeIsListed = navigation.tabs.some(tab => tab.groups.some(group =>
+    group.pages.some(entry => (typeof entry === 'string' ? entry : entry.page) === 'index')
+  ));
+  return homeIsListed ? undefined : home;
 }
 
 export const ALL_NAVIGATION: Navigation[] = getNavigationForPath('/');

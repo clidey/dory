@@ -48,6 +48,19 @@ test('alternate languages include only published indexable translations of the s
   expect(metadata.alternates[0].href).toBe('https://docs.example.com/manual/v1/start');
 });
 
+test('localized homepages use their canonical routes in reciprocal language links', () => {
+  const localized = { ...config, i18n: { defaultLocale: 'en', locales: [{ code: 'en', label: 'English' }, { code: 'fr', label: 'French' }] } };
+  const pages = [{ path: '/', title: 'Handbooks' }, { path: '/fr', title: 'Guides' }];
+  const alternates = [
+    { lang: 'en', href: 'https://docs.example.com/manual/' },
+    { lang: 'fr', href: 'https://docs.example.com/manual/fr' },
+    { lang: 'x-default', href: 'https://docs.example.com/manual/' },
+  ];
+
+  for (const page of pages) expect(buildPageMetadata(localized, page, pages).alternates).toEqual(alternates);
+  expect(buildPageMetadata(localized, { ...pages[0], robots: 'noindex' }, pages).alternates).toEqual([]);
+});
+
 test('publisher and subjects survive locale changes without replacing bylines', () => {
   const publisher = { id: 'https://example.com/#company', name: 'Example', url: 'https://example.com/' };
   const site = {

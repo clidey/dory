@@ -32,7 +32,7 @@ import type { ChatMedia } from '../components/chat-answer';
 import { createSearchIndex } from '../components/search-index';
 import { stripMdxToText } from '../utils/search-content';
 import { PageActionsView } from '../ui/page-actions';
-import { PageFooterView } from '../ui/page-footer';
+import { PageFooterView } from '../ui/page-footer-view';
 import { DocsPageFrame } from '../ui/docs-page-frame';
 import { DocsHeaderView } from '../ui/docs-header-view';
 import { DocsNavigationView } from '../ui/docs-navigation-view';

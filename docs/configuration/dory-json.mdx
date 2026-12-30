@@ -102,6 +102,30 @@ The `dory.json` file is the single configuration file for your Dory documentatio
 | `versions` | No | Other published versions as `[{ "label": "1.0.7", "url": "https://…" }]`. When set, the version card opens a picker that goes to the chosen URL. |
 | `copyright` | No | Name in the footer copyright line. Defaults to `name`. |
 
+## Footer
+
+Add `footer` to show a description, groups of links, and social links across your documentation and dashboard. Each field is optional. Links beginning with `/` follow the site's `basePath`. You can also use absolute HTTP, HTTPS, and `mailto:` URLs.
+
+```json
+"footer": {
+  "description": "Product guides and help for Clidey ERP.",
+  "groups": [
+    {
+      "title": "Handbooks",
+      "links": [
+        { "label": "Warehouse", "href": "/warehouse" },
+        { "label": "Inventory", "href": "/inventory" }
+      ]
+    }
+  ],
+  "socialLinks": [
+    { "label": "GitHub", "href": "https://github.com/clidey" }
+  ]
+}
+```
+
+Set `footer` on an entry in `i18n.locales` to replace the default footer content for that language. The dashboard language picker uses the configured locales alongside the copyright line.
+
 ## Repository
 
 ```json

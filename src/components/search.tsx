@@ -47,9 +47,11 @@ const SUGGESTED_PAGES = 3
  */
 function suggestions(pathname: string): Result[] {
   const pages = getNavigationForPath(pathname).flatMap(tab => tab.groups.flatMap(group => group.pages))
-  const index = Math.max(0, pages.findIndex(page => page.href === pathname))
+  const index = pages.findIndex(page => page.href === pathname)
+  if (index === -1) {
+    return pages.slice(0, SUGGESTED_PAGES).map(page => ({ title: page.title, url: page.href }))
+  }
   const current = pages[index]
-  if (!current) return []
   const sections = Array.from(document.querySelectorAll('.dory-article h2[id]'))
     .filter(heading => !heading.closest('.dory-specimen'))
     .map(heading => ({

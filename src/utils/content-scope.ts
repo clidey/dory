@@ -35,5 +35,5 @@ export function scopedPath(config: DoryConfig, pathname: string, locale: string,
   const current = contentScope(config, pathname);
   const defaultLocale = config.i18n?.defaultLocale ?? config.i18n?.locales[0]?.code ?? 'en';
   const prefix = [locale !== defaultLocale ? locale : '', version].filter(Boolean).map(segment => `/${segment}`).join('');
-  return `${prefix}${current.page}`;
+  return current.page === '/' ? prefix || '/' : `${prefix}${current.page}`;
 }

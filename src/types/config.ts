@@ -137,6 +137,17 @@ export interface DoryTheme {
   radius?: string;
 }
 
+export interface DoryFooterLink {
+  label: string;
+  href: string;
+}
+
+export interface DoryFooter {
+  description?: string;
+  groups?: { title: string; links: DoryFooterLink[] }[];
+  socialLinks?: DoryFooterLink[];
+}
+
 /** One entry in the sidebar version picker. */
 export interface DoryVersion {
   label: string;
@@ -150,6 +161,8 @@ export interface DoryVersion {
 export interface DoryLocale {
   code: string;
   label: string;
+  /** Optional footer content for this locale. */
+  footer?: DoryFooter;
   /** Localized chat response when the documentation cannot answer a question. */
   chat?: { noAnswer?: string };
   /** Optional translated tab and group labels; page keys remain the same. */
@@ -190,6 +203,7 @@ export interface DoryConfig {
   i18n?: DoryI18n;
   /** Name in the footer copyright line. Default: `name`. */
   copyright?: string;
+  footer?: DoryFooter;
   repository?: DoryRepository;
   twitter?: string;
   favicon: string;

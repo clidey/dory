@@ -15,7 +15,7 @@ export function PageFeedbackView({ pathname, onAnswer }: { pathname: string; onA
   }
 
   return (
-    <div className="dory-feedback mt-16 flex items-center justify-between border-y border-[var(--border)] py-4">
+    <div className="dory-feedback mt-16 flex items-center justify-between border-t border-[var(--border)] py-4">
       {answered ? (
         <p className="text-sm text-muted-foreground" role="status">Thanks for the feedback.</p>
       ) : (

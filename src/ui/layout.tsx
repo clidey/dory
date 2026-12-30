@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Navigation } from '../components/navigation';
-import { ALL_NAVIGATION, ALL_PAGES, ALL_OPENAPI, completeFrontMatter, loadMDXFrontMatterForPath, loadAllMDXFrontMatter, preloadFrontmatter, ALL_ASYNCAPI, isFrontmatterReady, getNavigationForPath } from '../components/store';
+import { ALL_NAVIGATION, ALL_PAGES, ALL_OPENAPI, completeFrontMatter, loadMDXFrontMatterForPath, loadAllMDXFrontMatter, preloadFrontmatter, ALL_ASYNCAPI, isFrontmatterReady, getDashboardPath, getNavigationForPath } from '../components/store';
 import docsConfig from '../../docs/dory.json' with { type: 'json' };
 import type { DoryConfig } from '../types/config';
 import { usePathname } from '../components/hooks';
@@ -45,10 +45,7 @@ interface LayoutProps {
  * actions, article content, feedback, prev/next cards, footer, and the
  * "On this page" rail.
  *
- * SYNC NOTE: src/entry-server.tsx renders a static SSR copy of this layout's
- * shell (the .dory-shell / aside / main / article wrappers in render()).
- * If you change that markup structure here, update entry-server.tsx to match
- * or hydration will mismatch.
+ * src/entry-server.tsx also uses DocsPageFrame for prerendering.
  */
 export default function Layout({ children }: LayoutProps) {
   const [loading, setLoading] = useState(!isFrontmatterReady());
@@ -127,7 +124,10 @@ export default function Layout({ children }: LayoutProps) {
     applyPageMetadata(metadata);
   }, [page, pathname, loading]);
 
+  const dashboardPath = getDashboardPath(pathname);
+  const isDashboard = pathname === dashboardPath;
   const isLandingPage = useMemo(() => {
+    if (dashboardPath || contentScope(config, pathname).page === '/') return false;
     const firstTab = getNavigationForPath(pathname)[0];
     if (!firstTab) return false;
     return (
@@ -135,7 +135,7 @@ export default function Layout({ children }: LayoutProps) {
       firstTab.groups[0].pages.length === 1 &&
       pathname === firstTab.groups[0].pages[0].href
     );
-  }, [pathname]);
+  }, [pathname, dashboardPath]);
 
   const tab = useMemo(() => {
     return completeFrontMatter.find((page) => page.path === pathname);
@@ -195,7 +195,6 @@ export default function Layout({ children }: LayoutProps) {
   const scope = contentScope(config, pathname);
   const isScopeRoot = Boolean(scope.prefix) && pathname === scope.prefix;
   const isNotFound = !ALL_PAGES[pathname] && !isScopeRoot;
-  const showSidebar = !isEmbedded && !isLandingPage;
   // OpenAPI pages lay out their own two columns, so they skip the TOC and take its width.
   const isOpenAPIPage = openAPIJSON != null;
 
@@ -215,11 +214,12 @@ export default function Layout({ children }: LayoutProps) {
       <div className="flex flex-1">
         <main className="dory-main min-w-0 flex-1 bg-background px-6 py-10 text-foreground sm:px-10">
           <ErrorBoundary key={pathname} fallback={errorFallback}>{children}</ErrorBoundary>
+          <PageFooter configuredOnly />
         </main>
       </div>
     </div> : <DocsPageFrame
       header={<Header />}
-      sidebar={showSidebar ? <Navigation /> : undefined}
+      sidebar={!isEmbedded && !isDashboard ? <Navigation /> : undefined}
       breadcrumb={<Breadcrumb group={title} title={group} />}
       actions={<PageActions pathname={pathname} />}
       title={group}
@@ -227,9 +227,9 @@ export default function Layout({ children }: LayoutProps) {
       meta={<PageMeta meta={page?.meta} />}
       content={<ErrorBoundary key={pathname} fallback={errorFallback}>{content}</ErrorBoundary>}
       afterContent={<><PageFeedback pathname={pathname} /><PrevNextLinks /><PageFooter /></>}
-      toc={!isOpenAPIPage && <TableOfContents />}
+      toc={!isOpenAPIPage && !isDashboard && <TableOfContents />}
       embedded={isEmbedded}
-      wide={isOpenAPIPage}
+      wide={isOpenAPIPage || isDashboard}
     />
   );
 }
